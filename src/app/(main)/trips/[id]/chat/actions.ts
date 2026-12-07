@@ -1,124 +1,35 @@
 'use server';
-
-import { createClient } from '@/utils/supabase/server';
+import { getSession, actionError } from '@/lib/session';
+import { UUID_PATTERN, validScore } from '@/lib/domain';
 import { revalidatePath } from 'next/cache';
-import { TripStatus } from '@/types/database';
+import type { TripStatus } from '@/types/database';
 
 export async function sendMessageAction(tripId: string, content: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user || !content.trim()) {
-    return { error: 'Nội dung tin nhắn không được để trống.' };
-  }
-
-  // Verify user is driver or accepted passenger of trip
-  const { data: trip } = await supabase.from('trips').select('driver_id').eq('id', tripId).single();
-  if (!trip) {
-    return { error: 'Bạn không có quyền thực hiện thao tác này.' };
-  }
-
-  const isDriver = trip.driver_id === user.id;
-  const { data: acceptedReq } = await supabase
-    .from('trip_requests')
-    .select('passenger_id')
-    .eq('trip_id', tripId)
-    .eq('status', 'ACCEPTED')
-    .maybeSingle();
-
-  if (!isDriver && acceptedReq?.passenger_id !== user.id) {
-    return { error: 'Bạn không có quyền thực hiện thao tác này.' };
-  }
-
-  const { error } = await supabase.from('messages').insert({
-    trip_id: tripId,
-    sender_id: user.id,
-    content: content.trim(),
-  });
-
-  if (error) {
-    console.error('Send message error:', error);
-    return { error: error.message };
-  }
-
-  revalidatePath(`/trips/${tripId}/chat`);
+  const { supabase, user, error } = await getSession();
+  if (!user) return { error: error! };
+  if (!UUID_PATTERN.test(tripId) || !content.trim() || content.length > 2000) return { error: 'Tin nhắn cần có từ 1 đến 2000 ký tự.' };
+  const { data: trip, error: tripError } = await supabase.from('trips').select('driver_id,accepted_passenger_id,status').eq('id', tripId).single();
+  if (tripError || !trip || ![trip.driver_id, trip.accepted_passenger_id].includes(user.id) || !['full','in_progress','completed'].includes(trip.status)) return { error: 'Bạn không có quyền nhắn tin trong chuyến này.' };
+  const { data, error: insertError } = await supabase.from('messages').insert({ trip_id: tripId, sender_id: user.id, content: content.trim() }).select('*').single();
+  if (insertError) return { error: actionError(insertError) };
+  return { success: true, message: data };
+}
+export async function updateTripStatusAction(tripId: string, newStatus: TripStatus) {
+  const { supabase, user, error } = await getSession();
+  if (!user) return { error: error! };
+  const status = newStatus.toLowerCase();
+  if (!UUID_PATTERN.test(tripId) || !['in_progress','completed','cancelled'].includes(status)) return { error: 'Trạng thái không hợp lệ.' };
+  const { error: rpcError } = await supabase.rpc('ktx_change_trip_status', { p_trip_id: tripId, p_status: status });
+  if (rpcError) return { error: actionError(rpcError) };
+  for (const path of ['/trips', '/dashboard', '/requests', '/history', '/trips/' + tripId, '/trips/' + tripId + '/chat']) revalidatePath(path);
   return { success: true };
 }
-
-export async function updateTripStatusAction(tripId: string, newStatus: TripStatus, announcementMsg?: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) return { error: 'Chưa đăng nhập.' };
-
-  // Verify user is driver of trip
-  const { data: trip } = await supabase.from('trips').select('driver_id').eq('id', tripId).single();
-  if (!trip || trip.driver_id !== user.id) {
-    return { error: 'Bạn không có quyền thực hiện thao tác này.' };
-  }
-
-  const { error } = await supabase
-    .from('trips')
-    .update({ status: newStatus })
-    .eq('id', tripId);
-
-  if (error) return { error: error.message };
-
-  if (announcementMsg) {
-    await supabase.from('messages').insert({
-      trip_id: tripId,
-      sender_id: user.id,
-      content: announcementMsg,
-    });
-  }
-
-  revalidatePath(`/trips/${tripId}/chat`);
-  revalidatePath(`/trips/${tripId}`);
-  revalidatePath('/dashboard');
-  return { success: true };
-}
-
-export async function submitRatingAction(tripId: string, toUserId: string, stars: number, comment?: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) return { error: 'Chưa đăng nhập.' };
-
-  if (user.id === toUserId) {
-    return { error: 'Bạn không thể tự đánh giá chính mình.' };
-  }
-
-  const { error } = await supabase.from('ratings').insert({
-    trip_id: tripId,
-    from_user_id: user.id,
-    to_user_id: toUserId,
-    score: stars,
-    comment: comment?.trim() || null,
-  });
-
-  if (error) return { error: error.message };
-
-  // Calculate and update user average rating on profile
-  try {
-    const { data: ratingsData } = await supabase
-      .from('ratings')
-      .select('score')
-      .eq('to_user_id', toUserId);
-
-    if (ratingsData && ratingsData.length > 0) {
-      const avg = ratingsData.reduce((acc, r) => acc + (r.score || 0), 0) / ratingsData.length;
-      await supabase
-        .from('profiles')
-        .update({
-          average_rating: Number(avg.toFixed(1)),
-          rating_count: ratingsData.length,
-        })
-        .eq('id', toUserId);
-    }
-  } catch (e) {
-    console.error('Update rating stats error:', e);
-  }
-
-  revalidatePath(`/trips/${tripId}/chat`);
+export async function submitRatingAction(tripId: string, toUserId: string, stars: number, comment = '') {
+  const { supabase, user, error } = await getSession();
+  if (!user) return { error: error! };
+  if (!UUID_PATTERN.test(tripId) || !UUID_PATTERN.test(toUserId) || !validScore(stars) || comment.length > 1000) return { error: 'Đánh giá không hợp lệ.' };
+  const { error: rpcError } = await supabase.rpc('ktx_rate_trip', { p_trip_id: tripId, p_to_user_id: toUserId, p_score: stars, p_comment: comment });
+  if (rpcError) return { error: actionError(rpcError) };
+  revalidatePath('/trips/' + tripId + '/chat'); revalidatePath('/history'); revalidatePath('/profile');
   return { success: true };
 }

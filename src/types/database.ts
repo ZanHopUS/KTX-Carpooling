@@ -1,7 +1,7 @@
-export type UserRole = 'DRIVER' | 'PASSENGER' | 'BOTH' | 'ADMIN';
-export type VerificationStatus = 'PENDING' | 'VERIFIED' | 'REJECTED' | 'NEED_REVIEW';
+export type UserRole = 'USER' | 'ADMIN';
+export type VerificationStatus = 'UNVERIFIED' | 'EXPIRED' | 'PENDING' | 'VERIFIED' | 'REJECTED' | 'NEED_REVIEW';
 export type TripStatus = 'OPEN' | 'REQUESTED' | 'ACCEPTED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' | 'EXPIRED' | 'REPORTED';
-export type TripRequestStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED';
+export type TripRequestStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED';
 export type PaymentMethod = 'CASH' | 'BANK_TRANSFER';
 
 export interface UserProfile {
@@ -56,6 +56,7 @@ export interface TripRequest {
   passenger?: UserProfile;
   requested_pickup_time: string;
   match_score: number;
+  message?: string;
   status: TripRequestStatus;
   created_at: string;
 }

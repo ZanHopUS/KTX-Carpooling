@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { formatVND } from '@/lib/pricing';
 import TripRequestForm from './TripRequestForm';
-import { Trip, UserProfile, TripRequest } from '@/types/database';
+import { UserProfile } from '@/types/database';
+import TripControls from '@/components/TripControls';
 import { toAppTripDTO } from '@/lib/mappers/tripMapper';
 
 export default async function TripDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -47,27 +48,12 @@ export default async function TripDetailPage({ params }: { params: Promise<{ id:
       .select('id')
       .eq('trip_id', trip.id)
       .eq('passenger_id', user.id)
-      .not('status', 'eq', 'CANCELLED')
+      .in('status', ['pending', 'accepted'])
       .maybeSingle();
 
     if (existingReq) {
       userAlreadyRequested = true;
     }
-  }
-
-  // Fetch all requests if driver viewing
-  let requestsList: TripRequest[] = [];
-  if (isDriver) {
-    const { data: reqs } = await supabase
-      .from('trip_requests')
-      .select(`
-        *,
-        passenger:profiles!passenger_id (*)
-      `)
-      .eq('trip_id', trip.id)
-      .order('created_at', { ascending: false });
-
-    if (reqs) requestsList = reqs as TripRequest[];
   }
 
   return (
@@ -91,6 +77,8 @@ export default async function TripDetailPage({ params }: { params: Promise<{ id:
                 {trip.status === 'ACCEPTED' && '✅ Đã chốt người đi cùng'}
                 {trip.status === 'COMPLETED' && '🎉 Đã hoàn thành'}
                 {trip.status === 'CANCELLED' && '🔴 Đã hủy'}
+                {trip.status === 'IN_PROGRESS' && 'Đang di chuyển'}
+                {trip.status === 'EXPIRED' && 'Đã hết hạn'}
               </span>
 
               <span className="text-xs text-slate-400 font-medium">
@@ -181,6 +169,10 @@ export default async function TripDetailPage({ params }: { params: Promise<{ id:
             </div>
           </div>
 
+          {isDriver && <TripControls tripId={trip.id} status={trip.status}/>}
+          <Link href={'/requests'} className="block text-sm text-blue-700">Quản lý yêu cầu đi cùng →</Link>
+          {['ACCEPTED','IN_PROGRESS','COMPLETED'].includes(trip.status) && <Link href={'/trips/'+trip.id+'/chat'} className="block text-sm text-blue-700">Mở chat / đánh giá →</Link>}
+          <Link href={'/reports?trip='+trip.id} className="block text-sm text-slate-600">Báo cáo sự cố</Link>
           {/* Request Form or Driver Info */}
           <TripRequestForm
             tripId={trip.id}

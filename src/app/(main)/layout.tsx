@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { createClient } from '@/utils/supabase/server';
+import Image from 'next/image';
 import { signOutAction } from '../(auth)/actions';
+import { requireSession } from '@/lib/session';
 
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {supabase,user} = await requireSession();
 
   let fullName = '';
   let initials = 'SV';
@@ -25,17 +25,20 @@ export default async function MainLayout({ children }: { children: React.ReactNo
     { href: '/trips',     label: 'Tìm chuyến' },
     { href: '/trips/create', label: 'Đăng chuyến' },
     { href: '/requests',  label: 'Yêu cầu' },
+    { href: '/history', label: 'Chuyến của tôi' },
+    { href: '/notifications', label: 'Thông báo' },
   ];
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50/50 text-slate-800 font-sans selection:bg-blue-100 selection:text-blue-700">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:block focus:bg-white focus:p-3">Đến nội dung chính</a>
       {/* ── Top Navigation (Glassmorphism matching Homepage) ── */}
       <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           {/* Brand Logo & Name */}
           <Link href="/dashboard" className="flex items-center gap-3 shrink-0 group no-underline">
             <div className="relative w-9 h-9 rounded-xl overflow-hidden bg-blue-50 border border-blue-100 p-0.5 flex items-center justify-center shrink-0">
-              <img
+              <Image width={40} height={40}
                 src="/Logo.png"
                 alt="KTX Carpooling Logo"
                 className="w-full h-full object-contain"
@@ -57,7 +60,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
               <Link
                 key={link.href}
                 href={link.href}
-                className="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-blue-600 hover:bg-blue-50/80 transition"
+                className="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-blue-600 hover:bg-blue-50/80 transition whitespace-nowrap"
               >
                 {link.label}
               </Link>
@@ -94,7 +97,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       </header>
 
       {/* ── Page Content ── */}
-      <main className="flex-1 py-6">
+      <main id="main-content" className="flex-1 py-6">
         {children}
       </main>
 
@@ -104,7 +107,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-slate-800">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 p-0.5 flex items-center justify-center shrink-0">
-                <img src="/Logo.png" alt="KTX Carpooling" className="w-full h-full object-contain" />
+                <Image width={40} height={40} src="/Logo.png" alt="KTX Carpooling" className="w-full h-full object-contain" />
               </div>
               <div>
                 <span className="font-black text-white text-sm tracking-tight block">
@@ -122,6 +125,9 @@ export default async function MainLayout({ children }: { children: React.ReactNo
               <Link href="/trips/create" className="hover:text-white transition">Đăng chuyến</Link>
               <Link href="/requests" className="hover:text-white transition">Yêu cầu</Link>
               <Link href="/profile" className="hover:text-white transition">Hồ sơ</Link>
+              <Link href="/help" className="hover:text-white transition">Hướng dẫn</Link>
+              <Link href="/privacy" className="hover:text-white transition">Quyền riêng tư</Link>
+              <Link href="/reports" className="hover:text-white transition">Báo cáo</Link>
             </div>
           </div>
 

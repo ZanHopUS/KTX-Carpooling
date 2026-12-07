@@ -1,10 +1,21 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
+import { safeNext } from '@/lib/domain';
 
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
+  const requestUrl = new URL(request.url);
+  const { searchParams } = requestUrl;
+  let origin = process.env.NEXT_PUBLIC_SITE_URL
+    ? new URL(process.env.NEXT_PUBLIC_SITE_URL).origin
+    : requestUrl.origin;
+  // next start can expose its bind address in request.url. Never send browsers to 0.0.0.0.
+  const host = request.headers.get('host') || '';
+  if (!process.env.NEXT_PUBLIC_SITE_URL && ['0.0.0.0', '::', '[::]'].includes(requestUrl.hostname)
+      && /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)) {
+    origin = requestUrl.protocol + '//' + host;
+  }
   const code = searchParams.get('code');
-  const next = searchParams.get('next') ?? '/dashboard';
+  const next = safeNext(searchParams.get('next'));
 
   if (code) {
     const supabase = await createClient();

@@ -1,78 +1,22 @@
-import { createClient } from '@/utils/supabase/server';
-import { notFound, redirect } from 'next/navigation';
+import {requireSession} from '@/lib/session';
+import {notFound,redirect} from 'next/navigation';
+import {UUID_PATTERN} from '@/lib/domain';
+import {toAppTripDTO} from '@/lib/mappers/tripMapper';
+import {toAppProfile} from '@/lib/mappers/profileMapper';
 import ChatClient from './ChatClient';
-import { Trip, UserProfile, Message } from '@/types/database';
-
-export default async function TripChatPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const supabase = await createClient();
-
-  const { data: { user }, error: userError } = await supabase.auth.getUser();
-  if (userError || !user) redirect('/login');
-
-  // Fetch trip
-  const { data: tripData } = await supabase
-    .from('trips')
-    .select(`
-      *,
-      driver:profiles!driver_id (*)
-    `)
-    .eq('id', id)
-    .single();
-
-  if (!tripData) notFound();
-  const trip = tripData as Trip;
-
-  // Check if current user is driver or accepted passenger
-  const isDriver = user.id === trip.driver_id;
-
-  const { data: acceptedReq } = await supabase
-    .from('trip_requests')
-    .select(`
-      *,
-      passenger:profiles!passenger_id (*)
-    `)
-    .eq('trip_id', trip.id)
-    .eq('status', 'ACCEPTED')
-    .maybeSingle();
-
-  if (!isDriver && acceptedReq?.passenger_id !== user.id) {
-    // Unauthorized access to chat
-    redirect(`/trips/${id}`);
-  }
-
-  // Determine current user profile & other user profile
-  const { data: currentUserProfile } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', user.id)
-    .single();
-
-  const otherUser = isDriver
-    ? (acceptedReq?.passenger as UserProfile)
-    : (trip.driver as UserProfile);
-
-  if (!currentUserProfile || !otherUser) {
-    redirect(`/trips/${id}`);
-  }
-
-  // Fetch messages
-  const { data: messagesData } = await supabase
-    .from('messages')
-    .select('*')
-    .eq('trip_id', id)
-    .order('created_at', { ascending: true });
-
-  const initialMessages = (messagesData as Message[]) || [];
-
-  return (
-    <div className="container mx-auto p-4 sm:p-6 space-y-6">
-      <ChatClient
-        trip={trip}
-        currentUser={currentUserProfile as UserProfile}
-        otherUser={otherUser}
-        initialMessages={initialMessages}
-      />
-    </div>
-  );
+export default async function ChatPage({params}:{params:Promise<{id:string}>}){
+  const {id}=await params;if(!UUID_PATTERN.test(id))notFound();
+  const {supabase,user,profile}=await requireSession();
+  const {data:row,error}=await supabase.from('trips').select('*').eq('id',id).single();
+  if(error||!row)notFound();
+  if(![row.driver_id,row.accepted_passenger_id].includes(user.id))redirect('/trips/'+id);
+  const otherId=user.id===row.driver_id?row.accepted_passenger_id:row.driver_id;
+  if(!otherId)redirect('/trips/'+id);
+  const [other,messages,rating]=await Promise.all([
+    supabase.from('profiles').select('*').eq('id',otherId).single(),
+    supabase.from('messages').select('*').eq('trip_id',id).order('created_at',{ascending:false}).limit(200),
+    supabase.from('ratings').select('id').eq('trip_id',id).eq('from_user_id',user.id).maybeSingle(),
+  ]);
+  if(other.error||messages.error||rating.error)throw new Error('Không tải được phòng chat.');
+  return <div className="mx-auto max-w-3xl px-4"><ChatClient trip={toAppTripDTO(row)} currentUser={toAppProfile(profile)} otherUser={toAppProfile(other.data)} initialMessages={(messages.data||[]).reverse()} rated={!!rating.data}/></div>;
 }

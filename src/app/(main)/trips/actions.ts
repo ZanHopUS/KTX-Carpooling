@@ -1,98 +1,38 @@
 'use server';
-
-import { createClient } from '@/utils/supabase/server';
+import { getSession, actionError } from '@/lib/session';
+import { isFutureDeparture, UUID_PATTERN } from '@/lib/domain';
+import { DORM_BUILDINGS, UNIVERSITIES } from '@/utils/constants';
 import { calculateSuggestedPrice } from '@/lib/pricing';
 import { ensureDriverDependencies, toDbTripInsertPayload } from '@/lib/mappers/tripMapper';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 
 export async function createTripAction(formData: FormData) {
-  const supabase = await createClient();
-  const { data: { user }, error: userError } = await supabase.auth.getUser();
-
-  if (userError || !user) {
-    return { error: 'Bạn cần đăng nhập để thực hiện đăng chuyến đi.' };
+  const { supabase, user, error } = await getSession({ verified: true });
+  if (!user) return { error: error! };
+  const value = (name: string) => String(formData.get(name) || '').trim();
+  const date = value('date'), pickupTime = value('pickupTime'), pickupArea = value('pickupArea');
+  const pickupBuilding = value('pickupBuilding'), pickupPoint = value('pickupPoint');
+  const destinationUniversity = value('destinationUniversity'), destinationCampus = value('destinationCampus') || null;
+  const destinationBuilding = value('destinationBuilding') || null, notes = value('notes') || null;
+  const paymentMethod = value('paymentMethod') || 'CASH', vehicleId = value('vehicleId');
+  const university = UNIVERSITIES.find(u => u.id === destinationUniversity);
+  const buildings = DORM_BUILDINGS[pickupArea as keyof typeof DORM_BUILDINGS] as readonly string[] | undefined;
+  if (!isFutureDeparture(date, pickupTime) || !buildings?.includes(pickupBuilding) || !pickupPoint || pickupPoint.length > 200 ||
+    !university || !destinationCampus || !(university.campuses as readonly string[]).includes(destinationCampus) ||
+    !['CASH','BANK_TRANSFER'].includes(paymentMethod) || (notes?.length || 0) > 1000 || !UUID_PATTERN.test(vehicleId)) {
+    return { error: 'Kiểm tra ngày giờ tương lai, điểm đón, trường/cơ sở và phương tiện.' };
   }
-
-  // Verification Enforcement (D-03-07): Driver must be verified before creating trips
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('dorm_card_verified, verification_status')
-    .eq('id', user.id)
-    .single();
-
-  const isVerified = profile?.dorm_card_verified === 'VERIFIED' || profile?.verification_status === 'verified';
-  if (!isVerified) {
-    return { error: 'Bạn cần xác minh Thẻ KTX chính chủ trước khi đăng chuyến đi mới. Vui lòng tải lên thẻ KTX tại trang Cá nhân.' };
-  }
-
-  const date = formData.get('date') as string;
-  const pickupTime = formData.get('pickupTime') as string;
-  const pickupArea = formData.get('pickupArea') as string;
-  const pickupBuilding = formData.get('pickupBuilding') as string;
-  const pickupPoint = formData.get('pickupPoint') as string;
-  const destinationUniversity = formData.get('destinationUniversity') as string;
-  const destinationCampus = (formData.get('destinationCampus') as string) || null;
-  const destinationBuilding = (formData.get('destinationBuilding') as string) || null;
-  const distanceKm = parseFloat((formData.get('distanceKm') as string) || '3');
-  const availableSeats = parseInt((formData.get('availableSeats') as string) || '1', 10);
-  const paymentMethod = (formData.get('paymentMethod') as string) || 'CASH';
-  const notes = (formData.get('notes') as string) || null;
-
-  if (!date || !pickupTime || !pickupArea || !pickupBuilding || !pickupPoint || !destinationUniversity) {
-    return { error: 'Vui lòng điền đầy đủ các thông tin chuyến đi bắt buộc.' };
-  }
-
-  // Calculate suggested contribution price based on distance
-  const suggestedPrice = calculateSuggestedPrice(distanceKm);
-
   try {
-    // 1. Ensure driver vehicle, pickup/destination locations, and route exist
-    const deps = await ensureDriverDependencies(
-      supabase,
-      user.id,
-      pickupArea,
-      destinationUniversity,
-      destinationCampus,
-      distanceKm
-    );
-
-    // 2. Build complete DB insert payload (populating 26 normalized + 13 flat columns)
-    const insertPayload = toDbTripInsertPayload(
-      user.id,
-      {
-        date,
-        pickupTime,
-        pickupArea,
-        pickupBuilding,
-        pickupPoint,
-        destinationUniversity,
-        destinationCampus,
-        destinationBuilding,
-        distanceKm,
-        suggestedPrice,
-        availableSeats,
-        paymentMethod,
-        notes
-      },
-      deps
-    );
-
-    // 3. Insert trip into database
-    const { error: insertError } = await supabase.from('trips').insert(insertPayload);
-
-    if (insertError) {
-      console.error('Create trip error:', insertError);
-      return { error: insertError.message || 'Không thể tạo chuyến đi. Vui lòng thử lại.' };
-    }
-  } catch (err: unknown) {
-    console.error('Create trip dependency error:', err);
-    const msg = err instanceof Error ? err.message : 'Lỗi thiết lập thông tin chuyến đi.';
-    return { error: msg };
-  }
-
-  revalidatePath('/trips');
-  revalidatePath('/dashboard');
-  redirect('/trips');
+    const deps = await ensureDriverDependencies(supabase, user.id, pickupArea, destinationUniversity, destinationCampus, vehicleId);
+    const { data: route, error: routeError } = await supabase.from('routes').select('distance_meters,duration_seconds').eq('id', deps.route_id).single();
+    if (routeError || !route || route.distance_meters <= 0) return { error: 'Không tải được khoảng cách tuyến đường.' };
+    const distanceKm = route.distance_meters / 1000;
+    const payload = toDbTripInsertPayload(user.id, { date, pickupTime, pickupArea, pickupBuilding, pickupPoint, destinationUniversity, destinationCampus, destinationBuilding, distanceKm, suggestedPrice: calculateSuggestedPrice(distanceKm), availableSeats: 1, paymentMethod, notes }, deps);
+    payload.duration_seconds_snapshot = route.duration_seconds;
+    const { error: insertError } = await supabase.from('trips').insert(payload);
+    if (insertError) return { error: actionError(insertError) };
+  } catch (err) { return { error: err instanceof Error ? err.message : 'Không thể tạo chuyến đi.' }; }
+  revalidatePath('/trips'); revalidatePath('/dashboard'); revalidatePath('/history');
+  redirect('/history');
 }
-

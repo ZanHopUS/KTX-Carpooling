@@ -1,17 +1,16 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@/utils/supabase/server';
+import { getSession } from '@/lib/session';
 import { parseNaturalLanguageQuery } from '@/lib/ai';
 
 export async function POST(request: Request) {
   try {
-    const supabase = await createClient();
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    const {user, error: userError} = await getSession();
 
     if (userError || !user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const { query } = await request.json();
-    if (!query || typeof query !== 'string') {
+    if (!query || typeof query !== 'string' || query.length > 500) {
       return NextResponse.json({ error: 'Missing or invalid query' }, { status: 400 });
     }
 

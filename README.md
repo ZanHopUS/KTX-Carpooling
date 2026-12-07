@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KTX Carpooling
 
-## Getting Started
+Website ghép xe máy cho sinh viên KTX ĐHQG-HCM Khu A và Khu B.
 
-First, run the development server:
+Production hiện có: https://ktxcarpooling.vercel.app/ — project Vercel `ktxcarpooling`, team `zan-hop`.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Chạy local
+
+Yêu cầu Node.js 24 và npm. Cài dependency bằng `npm ci`, sao chép `.env.example` thành `.env.local` rồi điền URL và public API key của **Supabase cũ**.
+
+```powershell
+npm run dev -- --port 3001
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Đặt `NEXT_PUBLIC_SITE_URL=http://localhost:3001` cho local. Production dùng `https://ktxcarpooling.vercel.app`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Kiểm tra
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```powershell
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run check:backend
+```
 
-## Learn More
+`npm test` chạy nghiệp vụ, mapping và PostgreSQL trong bộ nhớ (PGlite). Bộ test này không thay thế việc kiểm thử email, Storage, Realtime và nhiều kết nối đồng thời trên Supabase thật.
 
-To learn more about Next.js, take a look at the following resources:
+`check:backend` chỉ GET schema qua REST với `limit=0`, không đọc bản ghi. HTTP 200 không xác nhận các RPC/trigger/RLS đã khớp.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Phạm vi MVP
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Tài khoản sinh viên, xác nhận email, recovery và xác minh thẻ KTX qua admin.
+- Hồ sơ, phương tiện thật, tạo/tìm chuyến, yêu cầu đi cùng, duyệt và hủy nguyên tử.
+- Chat, lifecycle chuyến, đánh giá, lịch sử và thông báo.
+- Báo cáo sự cố, quản trị tài khoản/hồ sơ/báo cáo và audit log.
+- Ảnh thẻ JPEG/PNG/WebP tối đa 3 MiB, lưu bucket riêng tư, không dùng URL public.
 
-## Deploy on Vercel
+## Database và phát hành
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Không tạo lại Supabase production và không chạy migration baseline/seed lên database cũ.** Đọc [hướng dẫn phát hành](docs/operations/mvp-release.md), bắt đầu bằng truy vấn chỉ đọc [preflight.sql](supabase/preflight.sql).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Migration `20261121000000_v1_workflows.sql` là contract backend cho app mới, thay đổi RPC, quyền, trigger và Storage. Phải đối chiếu schema/trigger cũ, backup và kiểm thử bản sao trước khi áp dụng.
+
+Môi trường trống phục vụ test dùng baseline → messages → V1 workflows → seed. Test PostgreSQL trong bộ nhớ đã thực hiện thứ tự này.
+
+Không lưu credentials vào Git. `.env.example` chỉ chứa placeholder. Không dùng service-role key trong biến `NEXT_PUBLIC_*`.
+
+OCR, Messenger/Zalo, ví điện tử và matching theo GPS thuộc V2. Form tìm kiếm không phụ thuộc Gemini; nếu bật Gemini, cần cả key và model do quản trị viên cấu hình.

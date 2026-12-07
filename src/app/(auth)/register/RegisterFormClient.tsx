@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { DORM_AREAS, DORM_BUILDINGS, isValidStudentEmailDomain } from '@/utils/constants';
 import { registerAction } from '../actions';
 
@@ -97,8 +98,8 @@ export default function RegisterFormClient({ universities }: RegisterFormClientP
     e.preventDefault();
     setErrorMsg(null);
 
-    if (password.length < 6) {
-      setErrorMsg('Mật khẩu phải có ít nhất 6 ký tự.');
+    if (password.length < 8) {
+      setErrorMsg('Mật khẩu phải có ít nhất 8 ký tự.');
       return;
     }
 
@@ -140,7 +141,7 @@ export default function RegisterFormClient({ universities }: RegisterFormClientP
         <div className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center gap-3 mb-1 group">
             <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-blue-50 border border-blue-100 p-0.5 flex items-center justify-center shrink-0">
-              <img src="/Logo.png" alt="KTX Carpooling Logo" className="w-full h-full object-contain" />
+              <Image width={40} height={40} src="/Logo.png" alt="KTX Carpooling Logo" className="w-full h-full object-contain" />
             </div>
             <div className="text-left">
               <div className="font-black text-slate-900 leading-tight group-hover:text-blue-600 transition">KTX Carpooling</div>

@@ -1,82 +1,26 @@
-import { createClient } from '@/utils/supabase/server';
+import {requireSession} from '@/lib/session';
+import {localDate,isCalendarDate} from '@/lib/domain';
+import {toAppTripDTO} from '@/lib/mappers/tripMapper';
 import TripsSearchClient from './TripsSearchClient';
-import { Trip, UserProfile } from '@/types/database';
-import { toAppTripDTO } from '@/lib/mappers/tripMapper';
-
-
-export default async function TripsPage({
-  searchParams,
-}: {
-  searchParams?: Promise<{ university?: string; date?: string; dormArea?: string }>;
-}) {
-  const params = (await searchParams) || {};
-  const supabase = await createClient();
-
-  // Get logged-in user profile
-  const { data: { user } } = await supabase.auth.getUser();
-  let userProfile: UserProfile | null = null;
-
-  if (user) {
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', user.id)
-      .single();
-    if (profile) {
-      userProfile = profile as UserProfile;
-    }
-  }
-
-  // Fetch active trips with driver profile
-  // Note: Using .in() to support both lowercase and uppercase enum values in DB
-  // The client-side filterCompatibleTrips() will further filter by OPEN status
-  let { data: tripsData, error } = await supabase
-    .from('trips')
-    .select(`
-      *,
-      driver:profiles!driver_id (*)
-    `)
-    .order('created_at', { ascending: false })
-    .limit(200);
-
-  // If enum error, try fetching without status filter
-  if (error?.code === '22P02') {
-    const fallback = await supabase
-      .from('trips')
-      .select(`*, driver:profiles!driver_id (*)`)
-      .order('created_at', { ascending: false })
-      .limit(200);
-    tripsData = fallback.data;
-    error = fallback.error;
-  }
-
-  if (error) {
-    console.error('Error fetching trips:', error);
-  }
-
-  // Normalize: convert DB rows using toAppTripDTO
-  const initialTrips: Trip[] = (tripsData || []).map((t: Record<string, unknown>) => toAppTripDTO(t));
-
-  return (
-    <div className="container mx-auto p-4 sm:p-6 space-y-6 max-w-6xl">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            🛵 Tìm chuyến đi KTX
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-zinc-400">
-            Danh sách chuyến xe máy từ KTX Khu A & Khu B đến trường đại học được ghép bởi thuật toán
-          </p>
-        </div>
-      </div>
-
-      <TripsSearchClient
-        initialTrips={initialTrips}
-        currentUserProfile={userProfile}
-        initialUniversity={params.university}
-        initialDate={params.date}
-        initialDormArea={params.dormArea}
-      />
-    </div>
-  );
+import {UNIVERSITIES} from '@/utils/constants';
+export default async function TripsPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
+  const params=await searchParams;
+  const raw=Object.fromEntries(Object.entries(params).map(([key,value])=>[key,Array.isArray(value)?value[0]:value]));
+  const {supabase}=await requireSession();
+  const university=UNIVERSITIES.find(u=>u.id===raw.university)?.id||'HCMUS';
+  const date=isCalendarDate(raw.date||'')&&raw.date!>=localDate()?raw.date!:localDate();
+  const time=/^([01]\d|2[0-3]):[0-5]\d$/.test(raw.time||'')?raw.time!:'07:00';
+  const dormArea=raw.dormArea==='KHU_A'?'KHU_A':'KHU_B';
+  const campus=raw.campus?.slice(0,150)||'',q=raw.q?.trim().slice(0,100)||'';
+  const page=Math.min(10000,Math.max(1,Math.floor(Number(raw.page)||1)));
+  const [hour,minute]=time.split(':').map(Number);const total=hour*60+minute;
+  const format=(n:number)=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+  let query=supabase.from('trips').select('*,driver:profiles!driver_id(*)',{count:'exact'}).eq('status','open').eq('trip_date',date).eq('pickup_area',dormArea).eq('destination_university',university).gt('available_seats',0)
+    .gte('departure_time',format(Math.max(0,total-5))).lte('departure_time',format(Math.min(1439,total+5))+':59');
+  if(date===localDate())query=query.gt('departure_time',new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date()));
+  if(campus)query=query.eq('destination_campus',campus);
+  if(q)query=query.ilike('pickup_point','%'+q+'%');
+  const {data,error,count}=await query.order('departure_time').order('id').range((page-1)*20,page*20-1);
+  if(error)throw new Error('Không tải được danh sách chuyến đi.');
+  return <div className="mx-auto max-w-6xl px-4 sm:px-6"><TripsSearchClient key={[date,time,university,dormArea,campus,q,page].join('|')} initialTrips={(data||[]).map(toAppTripDTO)} filters={{date,time,university,dormArea,campus,q}} page={page} total={count||0}/></div>;
 }

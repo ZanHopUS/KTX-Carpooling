@@ -1,3 +1,4 @@
+import { localDate } from './domain';
 /**
  * Gemini API / AI integration for KTX Carpooling (Section 14 in Project Report)
  * Converts natural language user queries into structured search filter objects.
@@ -21,10 +22,11 @@ export async function parseNaturalLanguageQuery(query: string): Promise<ParsedSe
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
+  const model = process.env.GEMINI_MODEL;
 
-  if (apiKey) {
+  if (apiKey && model && /^[a-zA-Z0-9.-]+$/.test(model)) {
     try {
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = localDate();
       const prompt = `Bạn là trợ lý AI cho ứng dụng KTX Carpooling. Hãy phân tích câu tìm kiếm bằng tiếng Việt sau và trả về DUY NHẤT một chuỗi JSON chuẩn (không dùng markdown codeblock, không thêm văn bản giải thích):
 {
   "date": "YYYY-MM-DD (nếu câu đề cập ngày mai/hôm nay/ngày cụ thể, hôm nay là ${todayStr})",
@@ -37,9 +39,10 @@ export async function parseNaturalLanguageQuery(query: string): Promise<ParsedSe
 Câu tìm kiếm của sinh viên: "${trimmed}"`;
 
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
         {
           method: 'POST',
+          signal: AbortSignal.timeout(8000),
           headers: {
             'Content-Type': 'application/json',
             'x-goog-api-key': apiKey,
@@ -80,9 +83,9 @@ Câu tìm kiếm của sinh viên: "${trimmed}"`;
   if (lower.includes('ngày mai') || lower.includes('mai')) {
     const tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
-    fallbackResult.date = tomorrow.toISOString().split('T')[0];
+    fallbackResult.date = localDate(tomorrow);
   } else if (lower.includes('hôm nay') || lower.includes('nay')) {
-    fallbackResult.date = today.toISOString().split('T')[0];
+    fallbackResult.date = localDate(today);
   }
 
   // School parsing
@@ -106,7 +109,7 @@ Câu tìm kiếm của sinh viên: "${trimmed}"`;
   } else if (lower.includes('7 rưỡi') || lower.includes('7h30')) {
     fallbackResult.pickup_time = '07:30';
   } else {
-    const tMatch = trimmed.match(/(\d{1,2})[h:](\d{2})?/i);
+    const tMatch = trimmed.match(/\b([01]?\d|2[0-3])(?:h|:|\s*giờ\s*)([0-5]\d)?/i);
     if (tMatch) {
       const h = parseInt(tMatch[1], 10).toString().padStart(2, '0');
       const m = tMatch[2] ? tMatch[2].padStart(2, '0') : '00';
@@ -116,4 +119,3 @@ Câu tìm kiếm của sinh viên: "${trimmed}"`;
 
   return fallbackResult;
 }
-

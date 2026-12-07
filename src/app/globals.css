@@ -1,6 +1,12 @@
 @import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
+.field-label { display: block; font-size: .875rem; font-weight: 600; color: #334155; }
+.field { display: block; width: 100%; margin-top: .4rem; padding: .75rem; border: 1px solid #cbd5e1; border-radius: .75rem; background: white; color: #0f172a; font: inherit; }
+:where(a, button, input, textarea, select):focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+fieldset { min-width: 0; }
+textarea.field { min-height: 6rem; }
+
 /* ═══════════════════════════════════════════════════
    DESIGN SYSTEM — KTX Carpooling
    Palette: Light / Friendly / Trustworthy

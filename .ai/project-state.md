@@ -1,5 +1,15 @@
 # PROJECT STATE — KTX Carpooling
 
+## Snapshot ưu tiên mới nhất — 07/12/2026
+
+- User yêu cầu triển khai toàn bộ MVP trên Vercel hiện có, giữ Supabase cũ đã resume.
+- GitHub main còn ở `9d30b5a...`; các thay đổi MVP mới đang được đóng gói thành bản phát hành.
+- Local đạt 28 kiểm thử nghiệp vụ/DB, 30 kiểm thử trình duyệt desktop/mobile, lint/typecheck/build; build có 34 trang/route.
+- Supabase REST đã kết nối lại; RPC/RLS/trigger/Storage và UAT dữ liệu thật còn phải xác minh bằng quyền quản trị.
+- TASK-009 đang IN_PROGRESS. Chưa coi production đã cập nhật hoặc MVP đã nghiệm thu.
+- Báo cáo và giới hạn kiểm chứng: `.ai/reports/MVP-IMPLEMENTATION-20261207.md`; runbook: `docs/operations/mvp-release.md`.
+- Các snapshot DONE/COMPLETED bên dưới là lịch sử, không thay thế kết quả nghiệm thu bản phát hành mới.
+
 > Snapshot hiện tại: **2026-09-21**. Các ghi chú onboarding ngày 2026-09-20 bên dưới được giữ lại như lịch sử; trạng thái mới nhất nằm ở mục 1.1.
 > Mọi mục đều kèm bằng chứng. Nhãn: `VERIFIED` (đã đọc code/chạy lệnh) · `INFERRED` (suy luận) · `UNKNOWN` (chưa xác minh).
 

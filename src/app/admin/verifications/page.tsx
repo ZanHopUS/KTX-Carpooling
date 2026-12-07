@@ -1,47 +1,29 @@
-import { createClient } from '@/utils/supabase/server';
-import { redirect } from 'next/navigation';
-import AdminVerificationsClient from './AdminVerificationsClient';
-import { UserProfile } from '@/types/database';
+import { requireSession } from '@/lib/session';
+import ActionForm from '@/components/ActionForm';
+import { PageShell, Card, Empty } from '@/components/PageShell';
+import { reviewDocument } from './actions';
+import Link from 'next/link';
 
 export default async function AdminVerificationsPage() {
-  const supabase = await createClient();
-  const { data: { user }, error } = await supabase.auth.getUser();
-
-  if (error || !user) {
-    redirect('/login');
-  }
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single();
-
-  if (!profile || (profile.role?.toUpperCase() !== 'ADMIN' && profile.role !== 'admin')) {
-    redirect('/dashboard');
-  }
-
-  // Fetch profiles with PENDING dorm_card_verified
-  const { data: pendingData } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('dorm_card_verified', 'PENDING')
-    .order('created_at', { ascending: false });
-
-  const pendingUsers = (pendingData as UserProfile[]) || [];
-
-  return (
-    <div className="container mx-auto p-4 sm:p-6 space-y-6 max-w-5xl">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-          🛡️ Admin - Duyệt Hồ sơ Thẻ KTX
-        </h1>
-        <p className="text-sm text-slate-500 dark:text-zinc-400">
-          Danh sách các tài khoản sinh viên đang chờ ban quản trị phê duyệt hình ảnh thẻ KTX
-        </p>
-      </div>
-
-      <AdminVerificationsClient pendingUsers={pendingUsers} />
-    </div>
-  );
+  const { supabase } = await requireSession({ admin: true });
+  const { data, error } = await supabase.from('document_verifications').select('*,profile:profiles!user_id(full_name,email,student_id,university,dorm_area,dorm_building)').eq('document_type','dorm_card').eq('status','pending').order('created_at');
+  if (error) throw new Error('Không tải được hồ sơ xác minh.');
+  const documents = await Promise.all((data || []).map(async doc => {
+    const { data: signed } = await supabase.storage.from('verification_docs').createSignedUrl(doc.document_url, 300);
+    return { ...doc, signedUrl: signed?.signedUrl };
+  }));
+  return <PageShell title="Duyệt thẻ KTX" description="Kiểm tra thông tin và ảnh thẻ trước khi duyệt. Liên kết ảnh có hiệu lực 5 phút.">
+    <Link href="/admin" className="text-blue-700">← Quản trị</Link>
+    {!documents.length && <Empty>Không có hồ sơ chờ duyệt.</Empty>}
+    <div className="grid gap-5 md:grid-cols-2">{documents.map(doc => <Card key={doc.id}>
+      <h2 className="font-bold">{doc.profile?.full_name}</h2><p className="text-sm">{doc.profile?.email} · {doc.profile?.university}</p>
+      <p className="text-sm">MSSV: {doc.profile?.student_id} · {doc.profile?.dorm_area} / {doc.profile?.dorm_building}</p>
+      {doc.signedUrl ? <a href={doc.signedUrl} target="_blank" rel="noreferrer" className="btn btn-secondary">Mở ảnh thẻ riêng tư</a> : <p role="alert" className="text-red-700">Không mở được ảnh. Vui lòng tải lại trang trước khi duyệt.</p>}
+      <ActionForm action={reviewDocument} label="Lưu kết quả">
+        <input type="hidden" name="documentId" value={doc.id} />
+        <label className="field-label">Kết quả<select name="decision" className="field" required><option value="approve">Chấp nhận</option><option value="reject">Từ chối</option></select></label>
+        <label className="field-label">Lý do (bắt buộc khi từ chối)<textarea className="field" name="note" maxLength={1000} /></label>
+      </ActionForm>
+    </Card>)}</div>
+  </PageShell>;
 }

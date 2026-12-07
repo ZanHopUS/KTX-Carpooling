@@ -1,259 +1,37 @@
 'use client';
-
-import { useState } from 'react';
+import {useState,useTransition} from 'react';
+import {useRouter} from 'next/navigation';
 import Link from 'next/link';
-import { Trip, UserProfile } from '@/types/database';
-import { rankTrips, MatchResult, MatchingCriteria } from '@/lib/matching';
-import { DORM_AREAS, UNIVERSITIES } from '@/utils/constants';
-import { formatVND } from '@/lib/pricing';
-
-interface TripsSearchClientProps {
-  initialTrips: Trip[];
-  currentUserProfile?: UserProfile | null;
-  initialUniversity?: string;
-  initialDate?: string;
-  initialDormArea?: string;
-}
-
-export default function TripsSearchClient({
-  initialTrips,
-  currentUserProfile,
-  initialUniversity,
-  initialDate,
-  initialDormArea,
-}: TripsSearchClientProps) {
-  const todayStr = new Date().toISOString().split('T')[0];
-
-  const [date, setDate] = useState<string>(initialDate || todayStr);
-  const [pickupTime, setPickupTime] = useState<string>('07:00');
-  const [university, setUniversity] = useState<string>(initialUniversity || currentUserProfile?.university || 'HCMUS');
-  const [dormArea, setDormArea] = useState<string>(initialDormArea || currentUserProfile?.dorm_area || 'KHU_B');
-  const [searchKeyword, setSearchKeyword] = useState<string>('');
-
-  // Perform Matching Calculation
-  const criteria: MatchingCriteria = {
-    date,
-    pickup_time: pickupTime,
-    passenger_university: university,
-    dorm_area: dormArea,
-    passenger_profile: currentUserProfile || undefined,
-  };
-
-  const rankedResults: MatchResult[] = rankTrips(initialTrips, criteria);
-
-  // Optional keyword search filter
-  const filteredResults = rankedResults.filter(({ trip }) => {
-    if (!searchKeyword.trim()) return true;
-    const kw = searchKeyword.toLowerCase();
-    return (
-      trip.pickup_point.toLowerCase().includes(kw) ||
-      trip.destination_university.toLowerCase().includes(kw) ||
-      trip.driver?.full_name?.toLowerCase().includes(kw)
-    );
-  });
-
-  return (
-    <div className="space-y-6">
-      {/* Header & Filter Card */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-100">
-              <span>🔍 Ghép xe sinh viên KTX</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Tìm chuyến xe đi học</h1>
-            <p className="text-sm text-slate-500 font-medium">
-              Danh sách các chuyến xe máy ghép cùng tuyến đường từ KTX Khu A &amp; Khu B ĐHQG-HCM
-            </p>
-          </div>
-          <Link
-            href="/trips/create"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md shadow-blue-500/20 transition self-start md:self-auto"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
-            </svg>
-            <span>+ Đăng chuyến xe</span>
-          </Link>
-        </div>
-
-        {/* Search & Filters Form */}
-        <div className="pt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
-              Ngày đi
-            </label>
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
-              Khung giờ đón
-            </label>
-            <input
-              type="time"
-              value={pickupTime}
-              onChange={(e) => setPickupTime(e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
-              Trường học (Điểm đến)
-            </label>
-            <select
-              value={university}
-              onChange={(e) => setUniversity(e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition"
-            >
-              {UNIVERSITIES.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
-              Khu KTX (Điểm xuất phát)
-            </label>
-            <select
-              value={dormArea}
-              onChange={(e) => setDormArea(e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition"
-            >
-              {DORM_AREAS.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* Results Header */}
-      <div className="flex items-center justify-between">
-        <h2 className="text-base font-bold text-gray-900">
-          Chuyến đi phù hợp ({filteredResults.length})
-        </h2>
-        <span className="text-xs text-gray-500">
-          Được sắp xếp theo mức độ phù hợp tuyến đường &amp; thời gian
-        </span>
-      </div>
-
-      {/* Results List */}
-      {filteredResults.length === 0 ? (
-        <div className="bg-white rounded-2xl p-12 text-center border border-gray-200 space-y-3">
-          <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto text-xl font-bold">
-            🛵
-          </div>
-          <h3 className="text-base font-bold text-gray-900">
-            Chưa tìm thấy chuyến đi phù hợp
-          </h3>
-          <p className="text-sm text-gray-500 max-w-md mx-auto">
-            Hiện chưa có chuyến xe nào ghép đúng tiêu chí bạn chọn. Bạn hãy thử chọn khung giờ khác hoặc tự đăng chuyến!
-          </p>
-          <div className="pt-2">
-            <Link
-              href="/trips/create"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl transition shadow-sm"
-            >
-              Đăng chuyến xe ngay
-            </Link>
-          </div>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filteredResults.map(({ trip, match_score, breakdown }) => (
-            <div
-              key={trip.id}
-              className="bg-white rounded-2xl border border-gray-200 hover:border-blue-300 p-5 shadow-sm transition flex flex-col justify-between space-y-4"
-            >
-              {/* Top: Driver info */}
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm">
-                    {trip.driver?.full_name?.slice(0, 1) || 'S'}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-bold text-gray-900 text-sm">
-                        {trip.driver?.full_name || 'Sinh viên KTX'}
-                      </span>
-                      {trip.driver?.dorm_card_verified === 'VERIFIED' && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-semibold border border-emerald-200">
-                          ✓ Đã xác minh
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-xs text-gray-500">
-                      ⭐ {trip.driver?.rating?.toFixed(1) || '5.0'} • {trip.driver?.completed_trip_count || 0} chuyến đã đi
-                    </span>
-                  </div>
-                </div>
-
-                <div className="text-right">
-                  <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100">
-                    Độ khớp {match_score}%
-                  </span>
-                </div>
-              </div>
-
-              {/* Match Criteria Badges */}
-              <div className="flex flex-wrap gap-1.5 text-xs">
-                {breakdown.school_score > 0 && (
-                  <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-medium">
-                    🏫 Cùng trường
-                  </span>
-                )}
-                {breakdown.time_score > 0 && (
-                  <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-medium">
-                    ⏰ Khớp giờ đi
-                  </span>
-                )}
-              </div>
-
-              {/* Route details */}
-              <div className="p-3 bg-gray-50 rounded-xl space-y-2 text-xs">
-                <div className="flex justify-between items-center text-gray-700">
-                  <span>📍 <strong>Đón:</strong> {trip.pickup_point} ({trip.pickup_building})</span>
-                  <span className="font-semibold text-blue-600">🕒 {trip.pickup_time}</span>
-                </div>
-                <div className="flex justify-between items-center text-gray-700">
-                  <span>🏫 <strong>Đến:</strong> {trip.destination_university} {trip.destination_campus ? `(${trip.destination_campus})` : ''}</span>
-                  <span>🗓️ {trip.date}</span>
-                </div>
-              </div>
-
-              {/* Bottom bar */}
-              <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
-                <div>
-                  <span className="text-[11px] text-gray-500 block">Đóng góp chi phí:</span>
-                  <span className="text-base font-bold text-blue-600">
-                    {formatVND(trip.suggested_price)}
-                  </span>
-                  <span className="text-xs text-gray-400 ml-1">({trip.distance_km} km)</span>
-                </div>
-
-                <Link
-                  href={`/trips/${trip.id}`}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-sm transition"
-                >
-                  Xem chi tiết
-                </Link>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+import type {Trip} from '@/types/database';
+import {rankTrips} from '@/lib/matching';
+import {UNIVERSITIES,DORM_AREAS} from '@/utils/constants';
+import {formatVND} from '@/lib/pricing';
+import {localDate} from '@/lib/domain';
+type Filters={date:string;time:string;university:string;dormArea:string;campus:string;q:string};
+export default function TripsSearchClient({initialTrips,filters,page,total}:{initialTrips:Trip[];filters:Filters;page:number;total:number}){
+  const [draft,setDraft]=useState(filters),[intent,setIntent]=useState(''),[error,setError]=useState('');const [pending,start]=useTransition();const router=useRouter();
+  const school=UNIVERSITIES.find(u=>u.id===draft.university)||UNIVERSITIES[0];
+  const results=rankTrips(initialTrips,{date:filters.date,pickup_time:filters.time,passenger_university:filters.university,passenger_campus:filters.campus||undefined,dorm_area:filters.dormArea});
+  const url=(target:number)=>'/trips?'+new URLSearchParams({...filters,page:String(target)}).toString();
+  function submit(e:React.FormEvent){e.preventDefault();const params=new URLSearchParams({...draft,page:'1'});start(()=>router.push('/trips?'+params.toString()));}
+  async function parse(){setError('');start(async()=>{try{const response=await fetch('/api/ai/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:intent})});const data=await response.json();if(!response.ok){setError(data.error||'Không phân tích được câu tìm kiếm.');return;}const parsed=data.intent;setDraft(prev=>({...prev,date:parsed.date||prev.date,time:parsed.pickup_time||prev.time,university:parsed.destination_school||prev.university,campus:parsed.destination_school&&parsed.destination_school!==prev.university?'':prev.campus,q:parsed.pickup_building||prev.q}));}catch{setError('Không phân tích được câu tìm kiếm. Bạn có thể chọn bộ lọc bên dưới.');}});}
+  return <div className="space-y-6"><header className="flex flex-wrap justify-between gap-4"><div><h1 className="text-2xl font-extrabold">Tìm chuyến đi học</h1><p className="mt-2 text-sm text-slate-600">Chọn trường, cơ sở và giờ đón trong khoảng 5 phút.</p></div><Link href="/trips/create" className="btn btn-primary">Đăng chuyến</Link></header>
+    <section className="rounded-3xl border bg-white p-5 sm:p-7 space-y-5">
+      <div className="flex flex-wrap items-end gap-3"><label className="field-label min-w-0 flex-1">Mô tả nhu cầu bằng tiếng Việt<input className="field" value={intent} onChange={e=>setIntent(e.target.value)} maxLength={500} placeholder="Mai đi HCMUS lúc 7 giờ, đón ở B2"/></label><button className="btn btn-secondary" disabled={pending||!intent.trim()} onClick={parse}>Điền bộ lọc</button></div><p className="text-xs text-slate-500">Kiểm tra và điều chỉnh bộ lọc sau khi phân tích, rồi bấm Tìm chuyến.</p>
+      {error&&<p role="alert" className="text-sm text-red-700">{error}</p>}
+      <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <label className="field-label">Ngày đi<input className="field" type="date" min={localDate()} value={draft.date} required onChange={e=>setDraft({...draft,date:e.target.value})}/></label>
+        <label className="field-label">Giờ đón<input className="field" type="time" value={draft.time} required onChange={e=>setDraft({...draft,time:e.target.value})}/></label>
+        <label className="field-label">Khu KTX<select className="field" value={draft.dormArea} onChange={e=>setDraft({...draft,dormArea:e.target.value})}>{DORM_AREAS.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
+        <label className="field-label">Trường<select className="field" value={draft.university} onChange={e=>setDraft({...draft,university:e.target.value,campus:''})}>{UNIVERSITIES.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select></label>
+        <label className="field-label">Cơ sở<select className="field" value={draft.campus} onChange={e=>setDraft({...draft,campus:e.target.value})}><option value="">Tất cả cơ sở</option>{school.campuses.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
+        <label className="field-label">Điểm đón<input className="field" value={draft.q} maxLength={100} onChange={e=>setDraft({...draft,q:e.target.value})}/></label>
+        <button className="btn btn-primary" disabled={pending}>{pending?'Đang tìm…':'Tìm chuyến'}</button>
+      </form>
+    </section>
+    <p role="status" className="text-sm text-slate-600">{total} chuyến phù hợp · Trang {page}. Xếp hạng theo độ phù hợp trong trang.</p>
+    {!results.length&&<div className="rounded-3xl border border-dashed bg-white p-10 text-center text-slate-600">Chưa tìm thấy chuyến phù hợp. Thử giờ đón hoặc cơ sở khác.</div>}
+    <div className="grid gap-5 md:grid-cols-2">{results.map(({trip,match_score})=><article key={trip.id} className="rounded-3xl border bg-white p-6 space-y-3"><div className="flex flex-wrap justify-between gap-2"><h2 className="font-bold">{trip.pickup_point} → {trip.destination_university}</h2><span className="text-xs text-blue-700">Phù hợp {match_score}/100</span></div><p className="text-sm text-slate-600">{trip.destination_campus}</p><p className="font-semibold">{trip.date} · {trip.pickup_time} · {formatVND(trip.suggested_price)}</p><p className="text-sm">{trip.driver?.full_name} · {trip.driver?.dorm_card_verified==='VERIFIED'?'Đã xác minh KTX':'Chưa xác minh'} · {trip.driver?.rating.toFixed(1)||'0.0'} sao</p><Link className="btn btn-primary" href={'/trips/'+trip.id}>Xem chuyến</Link></article>)}</div>
+    <nav aria-label="Phân trang" className="flex gap-3">{page>1&&<Link className="btn btn-secondary" href={url(page-1)}>← Trang trước</Link>}{page*20<total&&<Link className="btn btn-secondary" href={url(page+1)}>Trang sau →</Link>}</nav>
+  </div>;
 }

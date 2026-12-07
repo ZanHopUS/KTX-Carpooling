@@ -83,7 +83,7 @@ export async function fetchLiveMotorcycleDistance(
 
   try {
     const url = `https://router.project-osrm.org/route/v1/driving/${pickup.lng},${pickup.lat};${dest.lng},${dest.lat}?overview=false`;
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
     if (!res.ok) throw new Error('OSRM API HTTP Error');
 
     const data = await res.json();

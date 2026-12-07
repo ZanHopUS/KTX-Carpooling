@@ -1,66 +1,15 @@
 'use server';
-
-import { createClient } from '@/utils/supabase/server';
+import { getSession, actionError } from '@/lib/session';
+import { UUID_PATTERN } from '@/lib/domain';
 import { revalidatePath } from 'next/cache';
 
-export async function approveVerificationAction(userId: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) return { error: 'Bạn cần đăng nhập với quyền Admin.' };
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single();
-
-  if (!profile || (profile.role?.toUpperCase() !== 'ADMIN' && profile.role !== 'admin')) {
-    return { error: 'Bạn không có quyền thực hiện thao tác này (yêu cầu quyền Admin).' };
-  }
-
-  const { error } = await supabase
-    .from('profiles')
-    .update({
-      dorm_card_verified: 'VERIFIED',
-      verification_status: 'verified',
-      verification_note: null,
-    })
-    .eq('id', userId);
-
-  if (error) return { error: error.message };
-
-  revalidatePath('/admin/verifications');
-  return { success: true };
-}
-
-export async function rejectVerificationAction(userId: string, note: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) return { error: 'Bạn cần đăng nhập với quyền Admin.' };
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single();
-
-  if (!profile || (profile.role?.toUpperCase() !== 'ADMIN' && profile.role !== 'admin')) {
-    return { error: 'Bạn không có quyền thực hiện thao tác này (yêu cầu quyền Admin).' };
-  }
-
-  const { error } = await supabase
-    .from('profiles')
-    .update({
-      dorm_card_verified: 'REJECTED',
-      verification_status: 'rejected',
-      verification_note: note || 'Ảnh thẻ không hợp lệ hoặc bị mờ.',
-    })
-    .eq('id', userId);
-
-  if (error) return { error: error.message };
-
-  revalidatePath('/admin/verifications');
+export async function reviewDocument(formData: FormData) {
+  const { supabase, user, error } = await getSession({ admin: true });
+  if (!user) return { error: error! };
+  const documentId = String(formData.get('documentId') || ''), approve = formData.get('decision') === 'approve', note = String(formData.get('note') || '').trim();
+  if (!UUID_PATTERN.test(documentId) || (!approve && note.length < 5) || note.length > 1000) return { error: 'Nhập lý do từ chối ít nhất 5 ký tự.' };
+  const { error: rpcError } = await supabase.rpc('ktx_review_document', { p_document_id: documentId, p_approve: approve, p_note: note });
+  if (rpcError) return { error: actionError(rpcError) };
+  revalidatePath('/admin/verifications'); revalidatePath('/profile');
   return { success: true };
 }

@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/utils/supabase/server';
+import { getSession } from '@/lib/session';
 import { parseNaturalLanguageQuery } from '@/lib/ai';
 
 export async function POST(req: NextRequest) {
   try {
-    const supabase = await createClient();
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    const {user, error: userError} = await getSession();
 
     if (userError || !user) {
       return NextResponse.json({ error: 'Bạn cần đăng nhập để sử dụng tính năng tìm kiếm AI.' }, { status: 401 });
@@ -13,7 +12,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const query = body?.query;
 
-    if (!query || typeof query !== 'string') {
+    if (!query || typeof query !== 'string' || query.length > 500) {
       return NextResponse.json(
         { error: 'Vui lòng cung cấp nội dung tìm kiếm bằng văn bản.' },
         { status: 400 }

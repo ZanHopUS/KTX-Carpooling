@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function HomePage() {
   const [imgSrc, setImgSrc] = useState('/Anhbia.png');
@@ -14,7 +15,7 @@ export default function HomePage() {
           {/* Brand Logo & Name */}
           <Link href="/" className="flex items-center gap-3 group">
             <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-blue-50 border border-blue-100 p-0.5 flex items-center justify-center shrink-0">
-              <img
+              <Image width={40} height={40}
                 src="/Logo.png"
                 alt="KTX Carpooling Logo"
                 className="w-full h-full object-contain"
@@ -150,11 +151,11 @@ export default function HomePage() {
 
             {/* Right Photo Frame */}
             <div className="lg:col-span-6 relative flex justify-center items-center">
-              <img
+              <Image width={900} height={700}
                 src={imgSrc}
                 onError={() => {
                   if (imgSrc === '/Anhbia.png') {
-                    setImgSrc('/students-hero.jpg');
+                    setImgSrc('/Logo.png');
                   }
                 }}
                 alt="Sinh viên KTX ĐHQG-HCM"
@@ -287,7 +288,7 @@ export default function HomePage() {
             {/* Brand Footer */}
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 p-0.5 flex items-center justify-center shrink-0">
-                <img src="/Logo.png" alt="KTX Carpooling" className="w-full h-full object-contain" />
+                <Image width={40} height={40} src="/Logo.png" alt="KTX Carpooling" className="w-full h-full object-contain" />
               </div>
               <div>
                 <span className="font-black text-white text-base tracking-tight block">
@@ -305,6 +306,8 @@ export default function HomePage() {
               <Link href="/trips/create" className="hover:text-white transition">Đăng chuyến</Link>
               <a href="#how-it-works" className="hover:text-white transition">Hướng dẫn</a>
               <a href="#why-us" className="hover:text-white transition">Về chúng tôi</a>
+              <Link href="/help" className="hover:text-white transition">Hỗ trợ sử dụng</Link>
+              <Link href="/privacy" className="hover:text-white transition">Dữ liệu cá nhân</Link>
             </div>
           </div>
 

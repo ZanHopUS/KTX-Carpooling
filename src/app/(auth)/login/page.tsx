@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { loginAction } from '../actions';
 
 export default function LoginPage() {
@@ -29,7 +30,7 @@ export default function LoginPage() {
         <div className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center gap-3 mb-1 group">
             <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-blue-50 border border-blue-100 p-0.5 flex items-center justify-center shrink-0">
-              <img src="/Logo.png" alt="KTX Carpooling Logo" className="w-full h-full object-contain" />
+              <Image width={40} height={40} src="/Logo.png" alt="KTX Carpooling Logo" className="w-full h-full object-contain" />
             </div>
             <div className="text-left">
               <div className="font-black text-slate-900 leading-tight group-hover:text-blue-600 transition">KTX Carpooling</div>
@@ -51,6 +52,8 @@ export default function LoginPage() {
           </div>
         )}
 
+        <Link className="block text-sm text-blue-700" href="/forgot-password">Quên mật khẩu?</Link>
+        <Link className="block text-sm text-blue-700" href="/check-email">Gửi lại email xác nhận</Link>
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>

@@ -2,6 +2,7 @@ import { createClient } from '@/utils/supabase/server';
 import { redirect } from 'next/navigation';
 import RequestsClient from './RequestsClient';
 import { TripRequest } from '@/types/database';
+import { toAppRequest } from '@/lib/mappers/tripMapper';
 
 export default async function RequestsPage() {
   const supabase = await createClient();
@@ -12,7 +13,7 @@ export default async function RequestsPage() {
   }
 
   // 1. Fetch requests sent by current user (Passenger view)
-  const { data: sentData } = await supabase
+  const { data: sentData, error: sentError } = await supabase
     .from('trip_requests')
     .select(`
       *,
@@ -25,7 +26,7 @@ export default async function RequestsPage() {
     .order('created_at', { ascending: false });
 
   // 2. Fetch requests received for trips created by current user (Driver view)
-  const { data: myTrips } = await supabase
+  const { data: myTrips, error: tripsError } = await supabase
     .from('trips')
     .select('id')
     .eq('driver_id', user.id);
@@ -33,7 +34,7 @@ export default async function RequestsPage() {
   let receivedData: TripRequest[] = [];
   if (myTrips && myTrips.length > 0) {
     const tripIds = myTrips.map((t) => t.id);
-    const { data: recData } = await supabase
+    const { data: recData, error: receivedError } = await supabase
       .from('trip_requests')
       .select(`
         *,
@@ -43,11 +44,13 @@ export default async function RequestsPage() {
       .in('trip_id', tripIds)
       .order('created_at', { ascending: false });
 
+    if (receivedError) throw new Error('Không tải được yêu cầu nhận được.');
     if (recData) receivedData = recData;
   }
 
-  const sentRequests = (sentData as TripRequest[]) || [];
-  const receivedRequests = (receivedData as TripRequest[]) || [];
+  if (sentError || tripsError) throw new Error('Không tải được yêu cầu ghép xe.');
+  const sentRequests = (sentData || []).map(toAppRequest);
+  const receivedRequests = receivedData.map(row => toAppRequest(row as unknown as Record<string, unknown>));
 
   return (
     <div className="container mx-auto p-4 sm:p-6 space-y-6 max-w-5xl">
