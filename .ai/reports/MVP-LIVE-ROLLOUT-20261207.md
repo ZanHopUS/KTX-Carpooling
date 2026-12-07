@@ -1,5 +1,18 @@
 # Cập nhật Supabase và Vercel — 07/12/2026
 
+## Phát hành đã xác minh
+
+- Production đã promote deployment `dpl_6cXiTd9b7hEBTncoFHYyvNojMWyx`, commit `84cb75fe7de379b1e0177a330d4af9cabe80a1c7`.
+- Domain công khai `https://ktxcarpooling.vercel.app/api/health` trả 200 và đúng SHA trên. Login/forgot-password trả 200; khách chưa đăng nhập được chuyển về login khi truy cập chức năng riêng.
+- Candidate dùng Production env, đã kiểm tra qua CLI có xác thực trước promote. CLI tạo Protection Bypass for Automation phục vụ kiểm tra; secret không được hiển thị/lưu trong repository.
+- PR CI `47840131549` và CI push `47840119429` đều đạt trên commit code phát hành `84cb75f`.
+- Cron đã chạy thành công lúc `2026-12-07 14:15:00 UTC` (21:15 giờ Việt Nam).
+- Người dùng chọn **giữ auto-confirm email trong giai đoạn thử nghiệm**. Đây là bản thử nghiệm; chưa nghiệm thu xác nhận quyền sở hữu email sinh viên.
+- Admin mở `/forgot-password` trên website, nhập `noreply.ktxcarpooling@gmail.com` rồi mở email trong cùng trình duyệt để đặt mật khẩu. Chưa xác nhận email đã nhận/đã đặt mật khẩu; không gửi recovery từ script thiếu PKCE cookie của trình duyệt.
+- PR #3 vẫn là draft, chưa merge main. Production code được deploy trực tiếp từ commit release nêu trên; không coi main đã đồng bộ.
+
+Các dòng “đang chuẩn bị candidate” bên dưới là lịch sử trước promote.
+
 ## Supabase đã thực hiện
 
 - Kết nối OAuth đã giới hạn còn `database:read`, `database:write`, `projects:read` trên project cũ `majlmqaaqteprknwxnmc`. Yêu cầu OAuth rộng ban đầu bị auto-review chặn; không dùng yêu cầu đó.

@@ -6,7 +6,7 @@
 
 - Supabase cũ đã cập nhật workflow/RLS/Storage/Realtime và cron; 62 địa điểm, 120 tuyến được giữ. Admin mới: `noreply.ktxcarpooling@gmail.com` (chưa hoàn tất đặt mật khẩu qua email).
 - Bộ kiểm thử mới: 52 unit/DB, 30 E2E đạt; typecheck/lint/build đạt. Thử nghiệm DB bao gồm schema và 120 tuyến thực tế.
-- Vercel đã liên kết đúng project, đã thêm SITE_URL Production; đang chuẩn bị candidate, chưa đánh dấu domain production đã phát hành.
+- Vercel Production đã promote `dpl_6cXiTd9b7hEBTncoFHYyvNojMWyx`; domain công khai health xác nhận code commit `84cb75f`. PR #3 còn draft, main chưa merge. User chọn giữ auto-confirm email trong giai đoạn thử nghiệm.
 - Chi tiết authoritative mới nhất: `.ai/reports/MVP-LIVE-ROLLOUT-20261207.md`. Các trạng thái thiếu quyền/kết nối bên dưới đã cũ.
 
 - User yêu cầu triển khai toàn bộ MVP trên Vercel hiện có, giữ Supabase cũ đã resume.
