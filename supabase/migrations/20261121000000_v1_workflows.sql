@@ -234,8 +234,11 @@ begin
   elsif lower(v_pickup.name) like '%khu b%' then new.pickup_area:='KHU_B';
   else raise exception 'Tuyến chưa được chuẩn hóa khu KTX.'; end if;
   if new.pickup_point is null or length(trim(new.pickup_point)) not between 1 and 200 or length(coalesce(new.notes,''))>1000 then raise exception 'Thông tin điểm đón không hợp lệ.'; end if;
-  if new.destination_university is null or length(new.destination_university) not between 2 and 20 or
-      (new.destination_university is distinct from v_destination.area_code and position(upper(new.destination_university) in upper(v_destination.name))=0) then
+  if new.destination_university is null or new.destination_university !~ '^[A-Z0-9]{2,20}$' or
+      new.destination_university is distinct from
+      (case split_part(regexp_replace(v_destination.area_code,'^(HCM|BD)_',''),'_',1)
+        when 'FPT' then 'FPTU' when 'UTE' then 'HCMUTE' when 'NTT' then 'NTTU'
+        else split_part(regexp_replace(v_destination.area_code,'^(HCM|BD)_',''),'_',1) end) then
     raise exception 'Trường đến không khớp tuyến đường.';
   end if;
   new.destination_campus:=v_destination.campus_name;
@@ -346,7 +349,7 @@ create index if not exists ktx_documents_user_created on public.document_verific
 -- RPCs are callable only by authenticated sessions, never PUBLIC/anon.
 do $$ declare r record; begin
   for r in select oid::regprocedure as signature from pg_proc where pronamespace='public'::regnamespace and proname like 'ktx_%'
-  loop execute format('revoke all on function %s from public,anon',r.signature);
+  loop execute format('revoke all on function %s from public,anon,authenticated',r.signature);
     if r.signature::text not like '%ktx_new_user%' and r.signature::text not like '%ktx_prepare_trip%' and r.signature::text not like '%ktx_notify_message%' and r.signature::text not like '%ktx_expire_open_trips%' then execute format('grant execute on function %s to authenticated',r.signature); end if;
   end loop;
 end $$;

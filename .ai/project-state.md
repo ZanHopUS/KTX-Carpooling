@@ -2,6 +2,13 @@
 
 ## Snapshot ưu tiên mới nhất — 07/12/2026
 
+### Kết quả kết nối và cập nhật live
+
+- Supabase cũ đã cập nhật workflow/RLS/Storage/Realtime và cron; 62 địa điểm, 120 tuyến được giữ. Admin mới: `noreply.ktxcarpooling@gmail.com` (chưa hoàn tất đặt mật khẩu qua email).
+- Bộ kiểm thử mới: 52 unit/DB, 30 E2E đạt; typecheck/lint/build đạt. Thử nghiệm DB bao gồm schema và 120 tuyến thực tế.
+- Vercel đã liên kết đúng project, đã thêm SITE_URL Production; đang chuẩn bị candidate, chưa đánh dấu domain production đã phát hành.
+- Chi tiết authoritative mới nhất: `.ai/reports/MVP-LIVE-ROLLOUT-20261207.md`. Các trạng thái thiếu quyền/kết nối bên dưới đã cũ.
+
 - User yêu cầu triển khai toàn bộ MVP trên Vercel hiện có, giữ Supabase cũ đã resume.
 - GitHub main còn ở `9d30b5a...`; các thay đổi MVP mới đang được đóng gói thành bản phát hành.
 - Local đạt 28 kiểm thử nghiệp vụ/DB, 30 kiểm thử trình duyệt desktop/mobile, lint/typecheck/build; build có 34 trang/route.

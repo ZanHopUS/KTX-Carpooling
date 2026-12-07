@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {PGlite} from '@electric-sql/pglite';
 
 // Real PostgreSQL/PLpgSQL in memory; auth/storage schemas below only emulate Supabase plumbing.
-const db=new PGlite();
+let db;
 const users={driver:'10000000-0000-4000-8000-000000000001',passenger:'10000000-0000-4000-8000-000000000002',other:'10000000-0000-4000-8000-000000000003',admin:'10000000-0000-4000-8000-000000000004',unverified:'10000000-0000-4000-8000-000000000005'};
 let sequence=0;
 async function asUser(id,run){
@@ -17,12 +17,14 @@ async function makeTrip(){
   const id='20000000-0000-4000-8000-'+String(sequence).padStart(12,'0');
   await db.query(`insert into public.trips(id,driver_id,vehicle_id,route_id,pickup_location_id,trip_date,departure_time,class_start_time,class_end_time,distance_meters_snapshot,duration_seconds_snapshot,price_snapshot,pickup_area,pickup_point,destination_university)
     select $1,$2,v.id,r.id,r.start_location_id,current_date+30,'07:00','08:00','12:00',r.distance_meters,r.duration_seconds,5000,'KHU_B','Cổng B1','HCMUS'
-    from public.vehicles v cross join public.routes r where v.owner_id=$2 limit 1`,[id,users.driver]);
+    from public.vehicles v cross join public.routes r join public.locations l on l.id=r.destination_location_id
+    where v.owner_id=$2 and l.area_code in ('HCMUS','HCM_HCMUS_CS1') limit 1`,[id,users.driver]);
   return id;
 }
 async function request(trip,user=users.passenger){return asUser(user,async()=>{const {rows}=await db.query('select public.ktx_request_trip($1,$2,$3) as id',[trip,'07:00','Đón ở cổng']);return rows[0].id;});}
-describe('PostgreSQL workflows',()=>{
+for(const schemaMode of ['fresh','existing'])describe('PostgreSQL workflows ('+schemaMode+' schema)',()=>{
 before(async()=>{
+  db=new PGlite();
   await db.exec(`create role anon;create role authenticated;create role service_role;create schema auth;create schema storage;
     create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}');
     create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
@@ -32,11 +34,32 @@ before(async()=>{
     create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name,'/'))[1:array_length(string_to_array(name,'/'),1)-1] $$;
     grant usage on schema public,auth,storage to authenticated,anon;
     grant select,insert,delete on storage.objects to authenticated;`);
-  for(const file of ['20260920000000_baseline.sql','20260921_create_messages.sql','20261121000000_v1_workflows.sql']){
+  // Hosted Supabase's defaults grant EXECUTE directly as well as via PUBLIC.
+  await db.exec('alter default privileges in schema public grant execute on functions to anon,authenticated;');
+  if(schemaMode==='existing'){
+    const ddl=JSON.parse(readFileSync('tests/fixtures/production-ddl-20261207.json','utf8'));
+    const metadata=JSON.parse(readFileSync('tests/fixtures/production-schema-20261207.json','utf8'));
+    const ident=s=>'"'+s.replaceAll('"','""')+'"';
+    for(const type of ddl.enums)await db.exec('create type public.'+ident(type.typname)+' as enum ('+type.labels.map(s=>"'"+s.replaceAll("'","''")+"'").join(',')+');');
+    for(const table of ddl.tables)await db.exec('create table public.'+ident(table.name)+' ('+table.columns+');');
+    for(const c of ddl.constraints.filter(c=>!c.definition.startsWith('FOREIGN KEY')))await db.exec('alter table '+c.table_name+' add constraint '+ident(c.conname)+' '+c.definition+';');
+    for(const c of ddl.constraints.filter(c=>c.definition.startsWith('FOREIGN KEY')))await db.exec('alter table '+c.table_name+' add constraint '+ident(c.conname)+' '+c.definition+';');
+    for(const f of metadata.functions)await db.exec(f.definition);
+    for(const table of ddl.tables)await db.exec('alter table public.'+ident(table.name)+' enable row level security;');
+    for(const p of metadata.policies)await db.exec('create policy '+ident(p.policyname)+' on public.'+ident(p.tablename)+' for '+p.cmd+' to '+p.roles.slice(1,-1)+(p.qual?' using ('+p.qual+')':'')+(p.with_check?' with check ('+p.with_check+')':'')+';');
+    for(const g of ddl.table_grants)await db.exec('grant '+g.privilege_type+' on public.'+ident(g.table_name)+' to '+g.grantee+';');
+    for(const t of ddl.triggers)await db.exec(t+';');
+  }
+  const files=schemaMode==='fresh'?['20260920000000_baseline.sql','20260921_create_messages.sql']:[];
+  files.push('20261121000000_v1_workflows.sql','20261207135641_existing_database_compatibility.sql');
+  for(const file of files){
     try{await db.exec(readFileSync('supabase/migrations/'+file,'utf8'));}
     catch(error){throw new Error('Migration failed: '+file+' — '+error.message);}
   }
-  await db.exec(readFileSync('supabase/seed.sql','utf8'));
+  if(schemaMode==='existing'){
+    const reference=JSON.parse(readFileSync('tests/fixtures/production-reference-20261207.json','utf8'));
+    for(const table of ['locations','routes'])await db.query('insert into public.'+table+' select * from jsonb_populate_recordset(null::public.'+table+',$1::jsonb)',[JSON.stringify(reference[table])]);
+  }else await db.exec(readFileSync('supabase/seed.sql','utf8'));
   for(const [name,id] of Object.entries(users))await db.query("insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values($1,$2,now(),jsonb_build_object('full_name',$3::text))",[id,name+'@student.hcmus.edu.vn',name]);
   await db.exec("update public.profiles set account_status='active',verification_status='verified';");
   await db.query("update public.profiles set role='admin' where id=$1",[users.admin]);
@@ -45,9 +68,11 @@ before(async()=>{
 });
 after(async()=>{await db.close();});
 
-test('database: baseline, migrations and reference seed create a usable fresh database',async()=>{
-  const {rows}=await db.query('select count(*)::int as count from public.routes');assert.equal(rows[0].count,18);
-  await db.exec(readFileSync('supabase/seed.sql','utf8'));const again=await db.query('select count(*)::int as count from public.routes');assert.equal(again.rows[0].count,18);
+test('database: migrations preserve configured routes and fresh seed is idempotent',async()=>{
+  const expected=schemaMode==='existing'?120:18;
+  const {rows}=await db.query('select count(*)::int as count from public.routes');assert.equal(rows[0].count,expected);
+  if(schemaMode==='fresh')await db.exec(readFileSync('supabase/seed.sql','utf8'));
+  const again=await db.query('select count(*)::int as count from public.routes');assert.equal(again.rows[0].count,expected);
 });
 test('database: direct profile role escalation and self-verification are denied',async()=>{
   await asUser(users.passenger,async()=>{
@@ -120,13 +145,33 @@ test('database: trip distance and price cannot be forged by bypassing the UI',as
 test('database: trip labels follow the route and cannot advertise a different university',async()=>{
   const trip=await makeTrip();
   const result=await db.query('select t.pickup_area,t.destination_campus,l.area_code,l.campus_name from public.trips t join public.routes r on r.id=t.route_id join public.locations l on l.id=r.start_location_id where t.id=$1',[trip]);
-  assert.equal(result.rows[0].pickup_area,result.rows[0].area_code);
+  assert.equal(result.rows[0].pickup_area,result.rows[0].area_code.replace('KTX_','KHU_'));
   await assert.rejects(()=>db.query(`insert into public.trips(driver_id,vehicle_id,route_id,pickup_location_id,trip_date,departure_time,class_start_time,class_end_time,distance_meters_snapshot,duration_seconds_snapshot,price_snapshot,pickup_point,destination_university)
     select driver_id,vehicle_id,route_id,pickup_location_id,trip_date,departure_time,class_start_time,class_end_time,1,1,1,'Cổng KTX','FAKE_SCHOOL' from public.trips where id=$1`,[trip]),/không khớp tuyến/);
 });
 test('database: a null pickup time cannot bypass request validation',async()=>{
   const trip=await makeTrip();
   await asUser(users.passenger,()=>assert.rejects(()=>db.query('select public.ktx_request_trip($1,null,$2)',[trip,'Nội dung']),/không hợp lệ/));
+});
+test('database: profile creation preserves signup metadata and exposes no privileged fields',async()=>{
+  const id='10000000-0000-4000-8000-000000000099';
+  await db.query("insert into auth.users(id,email,raw_user_meta_data) values($1,'new@student.hcmus.edu.vn',$2)",[id,JSON.stringify({full_name:'New student',phone:'0900000000',university:'HCMUS',role:'admin',account_status:'active',verification_status:'verified'})]);
+  const {rows}=await db.query('select full_name,phone,role,account_status,verification_status from public.profiles where id=$1',[id]);
+  assert.deepEqual(rows[0],{full_name:'New student',phone:'0900000000',role:'user',account_status:'pending',verification_status:'unverified'});
+});
+test('database: legacy mutation RPCs cannot bypass the new workflow',async()=>{
+  if(schemaMode!=='existing')return;
+  for(const role of ['anon','authenticated']){
+    await db.exec('set role '+role);
+    try{for(const signature of ['accept_trip_request(uuid)','cancel_trip(uuid,cancellation_reason,text)','expire_unfilled_trips()']){
+      const {rows}=await db.query('select has_function_privilege(current_user,$1,\'execute\') as allowed',[signature]);assert.equal(rows[0].allowed,false,role+' '+signature);
+    }}finally{await db.exec('reset role;');}
+  }
+});
+test('database: trigger handlers and scheduler stay private despite hosted default grants',async()=>{
+  for(const role of ['anon','authenticated'])for(const signature of ['ktx_new_user()','ktx_prepare_trip()','ktx_notify_message()','ktx_expire_open_trips()']){
+    const {rows}=await db.query('select has_function_privilege($1,$2,\'execute\') as allowed',[role,'public.'+signature]);assert.equal(rows[0].allowed,false,role+' '+signature);
+  }
 });
 test('database: private document submission and admin review update canonical verification fields',async()=>{
   const path=users.unverified+'/card.png';

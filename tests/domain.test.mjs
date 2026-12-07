@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 import ts from 'typescript';
 // Compile the real source without changing the Next.js project or installing a test runtime.
 const temporary=mkdtempSync(join(tmpdir(),'ktx-tests-'));
-const modules=['lib/domain','lib/uploads','lib/matching','lib/mappers/profileMapper','lib/mappers/tripMapper'];
+const modules=['lib/domain','lib/uploads','lib/matching','lib/routeCatalog','lib/mappers/profileMapper','lib/mappers/tripMapper'];
 for(const name of modules){
   const filename=join(temporary,name+'.mjs');mkdirSync(dirname(filename),{recursive:true});
   const source=readFileSync(resolve('src',name+'.ts'),'utf8');
@@ -23,6 +23,19 @@ const {toAppTripDTO,toAppRequest}=await import(pathToFileURL(join(temporary,'lib
 const {toAppProfile}=await import(pathToFileURL(join(temporary,'lib/mappers/profileMapper.mjs')));
 const {filterCompatibleTrips}=await import(pathToFileURL(join(temporary,'lib/matching.mjs')));
 const {validateDormCard,DORM_CARD_MAX_BYTES}=await import(pathToFileURL(join(temporary,'lib/uploads.mjs')));
+const {buildTripCatalog}=await import(pathToFileURL(join(temporary,'lib/routeCatalog.mjs')));
+
+test('live route catalog preserves all configured routes and exact campuses without substring collisions',()=>{
+  const fixture=JSON.parse(readFileSync('tests/fixtures/production-reference-20261207.json','utf8'));
+  const catalog=buildTripCatalog(fixture.locations,fixture.routes);
+  assert.equal(catalog.length,120);
+  assert.equal(catalog.find(r=>r.pickupArea==='KHU_A'&&r.destinationCode==='HCM_HCMUS_CS1').campus,'Cơ sở 1 (Nguyễn Văn Cừ)');
+  assert.equal(catalog.find(r=>r.destinationCode==='BD_HCMUT_CS2').university,'HCMUT');
+  assert.equal(catalog.find(r=>r.destinationCode==='HCM_HIU').university,'HIU');
+  assert.equal(catalog.find(r=>r.destinationCode==='HCM_IU').university,'IU');
+  assert.equal(catalog.find(r=>r.destinationCode==='HCM_UTE').university,'HCMUTE');
+  assert.equal(buildTripCatalog(fixture.locations,fixture.routes.map(r=>({...r,status:'inactive'}))).length,0);
+});
 
 test('document upload checks image bytes, media type and size before uploading',async()=>{
   assert.ok('error' in await validateDormCard(null));

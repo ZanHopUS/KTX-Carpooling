@@ -3,7 +3,7 @@
 1. **TASK ID:** TASK-009.
 2. **TITLE:** Đồng bộ bản MVP local, Supabase cũ và Vercel `ktxcarpooling`.
 3. **OBJECTIVE:** Hoàn tất kế hoạch MVP-RELEASE-PLAN-20261207 theo yêu cầu triển khai toàn bộ của user.
-4. **STATUS:** IN_PROGRESS; mã và kiểm thử local đạt, còn dependency quyền quản trị dịch vụ.
+4. **STATUS:** IN_PROGRESS; DB live đã nâng cấp, admin đã tạo, 52 unit/DB + 30 E2E đạt; đang phát hành app và còn UAT/email thật.
 5. **PRIORITY:** P0 release.
 6. **AUTHORIZATION:** User yêu cầu triển khai toàn bộ, tiếp tục dùng CSDL cũ, Vercel đã có; cho phép hỏi khi cần quyết định.
 7. **SOURCE OF TRUTH:** Hội thoại hiện hành; `.ai/reports/MVP-RELEASE-PLAN-20261207.md`; DB live sau khi lấy evidence mới.

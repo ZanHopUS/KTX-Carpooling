@@ -1,0 +1,11 @@
+/.backups/
+/.ai/
+/.mcp.json
+/.env*
+/tests/
+/test-results/
+/playwright-report/
+/supabase/
+/docs/
+/scripts/
+/*.tsbuildinfo

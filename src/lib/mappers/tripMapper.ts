@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Trip, TripRequest } from '@/types/database';
 import { toAppProfile } from './profileMapper';
+import { getTripCatalog } from '../routeCatalog';
 
 export interface DriverDependencies { vehicle_id: string; pickup_location_id: string; route_id: string }
 export async function ensureDriverDependencies(supabase: SupabaseClient, userId: string, pickupArea: string, university: string, campus: string | null, vehicleId?: string): Promise<DriverDependencies> {
@@ -8,14 +9,10 @@ export async function ensureDriverDependencies(supabase: SupabaseClient, userId:
   if (vehicleId) query = query.eq('id', vehicleId);
   const { data: vehicle, error: vehicleError } = await query.limit(1).maybeSingle();
   if (vehicleError || !vehicle) throw new Error('Vui lòng khai báo và chọn xe của bạn tại Hồ sơ → Phương tiện.');
-  const { data: locations, error: locationError } = await supabase.from('locations').select('id,name,area_code,campus_name').eq('is_active', true);
-  if (locationError) throw new Error('Không tải được danh sách địa điểm.');
-  const pickup = locations?.find(l => l.area_code === pickupArea || l.name.toLowerCase().includes('khu ' + (pickupArea === 'KHU_A' ? 'a' : 'b')));
-  const destination = locations?.find(l => (l.area_code === university || l.name.toUpperCase().includes(university)) && (!campus || l.campus_name === campus || l.name.includes(campus)));
-  if (!pickup || !destination) throw new Error('Tuyến này chưa có địa điểm chuẩn. Vui lòng chọn cơ sở khác hoặc liên hệ quản trị viên.');
-  const { data: route, error: routeError } = await supabase.from('routes').select('id').eq('start_location_id', pickup.id).eq('destination_location_id', destination.id).eq('travel_mode', 'motorcycle').eq('status', 'active').maybeSingle();
-  if (routeError || !route) throw new Error('Tuyến đường chưa được cấu hình. Vui lòng liên hệ quản trị viên.');
-  return { vehicle_id: vehicle.id, pickup_location_id: pickup.id, route_id: route.id };
+  const catalog = await getTripCatalog(supabase);
+  const matches = catalog.filter(r => r.pickupArea === pickupArea && r.university === university && r.campus === campus);
+  if (matches.length !== 1) throw new Error('Tuyến đường chưa được cấu hình rõ ràng. Vui lòng chọn cơ sở khác.');
+  return { vehicle_id: vehicle.id, pickup_location_id: matches[0].pickupLocationId, route_id: matches[0].routeId };
 }
 export function formatTimeForPostgres(time: string) { return time.length === 5 ? time + ':00' : time; }
 export function toDbTripInsertPayload(userId: string, data: {

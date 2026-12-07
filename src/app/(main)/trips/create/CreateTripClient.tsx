@@ -1,47 +1,40 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { DORM_AREAS, DORM_BUILDINGS, UNIVERSITIES } from '@/utils/constants';
-import { calculateSuggestedPrice, formatVND, fetchLiveMotorcycleDistance } from '@/lib/pricing';
+import { DORM_AREAS, DORM_BUILDINGS } from '@/utils/constants';
+import { calculateSuggestedPrice, formatVND } from '@/lib/pricing';
+import type { TripRouteOption } from '@/lib/routeCatalog';
 import { createTripAction } from '../actions';
 import { localDate } from '@/lib/domain';
 
-export default function CreateTripClient({vehicles}: {vehicles: {id:string;license_plate:string;brand:string|null}[]}) {
+export default function CreateTripClient({vehicles, catalog}: {vehicles: {id:string;license_plate:string;brand:string|null}[]; catalog: TripRouteOption[]}) {
   const [selectedArea, setSelectedArea] = useState<keyof typeof DORM_BUILDINGS>('KHU_B');
   const [selectedUniId, setSelectedUniId] = useState<string>('HCMUS');
   const [selectedCampusIndex, setSelectedCampusIndex] = useState<number>(1);
-  const [distanceKm, setDistanceKm] = useState<number>(3.8);
-  const [fetchingDistance, setFetchingDistance] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const selectedUni = UNIVERSITIES.find((u) => u.id === selectedUniId) || UNIVERSITIES[0];
+  const areaRoutes = catalog.filter(r => r.pickupArea === selectedArea);
+  const universities = [...new Map(areaRoutes.map(r => [r.university, {id:r.university, name:r.universityName}])).values()];
+  const universityId = universities.some(u => u.id === selectedUniId) ? selectedUniId : universities[0]?.id || '';
+  const campusRoutes = areaRoutes.filter(r => r.university === universityId);
+  const campusIndex = selectedCampusIndex < campusRoutes.length ? selectedCampusIndex : 0;
+  const selectedRoute = campusRoutes[campusIndex];
+  const distanceKm = selectedRoute?.distanceKm || 0;
   const calculatedPrice = calculateSuggestedPrice(distanceKm);
-
-  useEffect(() => {
-    let isMounted = true;
-    async function updateDistance() {
-      setFetchingDistance(true);
-      const exactDist = await fetchLiveMotorcycleDistance(selectedArea, selectedUniId, selectedCampusIndex);
-      if (isMounted) {
-        setDistanceKm(exactDist);
-        setFetchingDistance(false);
-      }
-    }
-    updateDistance();
-    return () => { isMounted = false; };
-  }, [selectedArea, selectedUniId, selectedCampusIndex]);
 
   const todayStr = localDate();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!selectedRoute) { setErrorMsg('Khu KTX này chưa có tuyến đường.'); return; }
     setErrorMsg(null);
     setLoading(true);
     const formData = new FormData(e.currentTarget);
     formData.set('distanceKm', distanceKm.toString());
-    formData.set('destinationCampus', selectedUni.campuses[selectedCampusIndex] || '');
+    formData.set('destinationUniversity', universityId);
+    formData.set('destinationCampus', selectedRoute.campus);
     const result = await createTripAction(formData);
     if (result?.error) {
       setErrorMsg(result.error);
@@ -181,12 +174,12 @@ export default function CreateTripClient({vehicles}: {vehicles: {id:string;licen
                 <select
                   id="ct-uni"
                   name="destinationUniversity"
-                  value={selectedUniId}
+                  value={universityId}
                   onChange={(e) => { setSelectedUniId(e.target.value); setSelectedCampusIndex(0); }}
                   required
                   className="w-full px-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition"
                 >
-                  {UNIVERSITIES.map((uni) => (
+                  {universities.map((uni) => (
                     <option key={uni.id} value={uni.id}>{uni.name}</option>
                   ))}
                 </select>
@@ -197,12 +190,12 @@ export default function CreateTripClient({vehicles}: {vehicles: {id:string;licen
                 </label>
                 <select
                   id="ct-campus"
-                  value={selectedCampusIndex}
+                  value={campusIndex}
                   onChange={(e) => setSelectedCampusIndex(parseInt(e.target.value, 10))}
                   className="w-full px-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition"
                 >
-                  {selectedUni.campuses.map((campus, idx) => (
-                    <option key={campus} value={idx}>{campus}</option>
+                  {campusRoutes.map((route, idx) => (
+                    <option key={route.routeId} value={idx}>{route.campus}</option>
                   ))}
                 </select>
               </div>
@@ -233,22 +226,20 @@ export default function CreateTripClient({vehicles}: {vehicles: {id:string;licen
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" htmlFor="ct-dist">
                   Khoảng cách (km)
-                  {fetchingDistance && <span className="ml-1.5 text-amber-600 font-normal">đang tra...</span>}
                 </label>
                 <div className="relative">
                   <input
                     id="ct-dist"
                     type="number"
                     min="0.5"
-                    max="30"
                     step="0.1"
                     value={distanceKm}
-                    onChange={(e) => setDistanceKm(parseFloat(e.target.value) || 1)}
+                    readOnly
                     className="w-full px-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition pr-12"
                   />
                   <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none">km</span>
                 </div>
-                <p className="text-[11px] text-slate-400 font-medium mt-1">Tra tự động từ OpenStreetMap</p>
+                <p className="text-[11px] text-slate-400 font-medium mt-1">Theo tuyến đường đã cấu hình</p>
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" htmlFor="ct-seats">

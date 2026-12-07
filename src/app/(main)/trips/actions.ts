@@ -1,7 +1,7 @@
 'use server';
 import { getSession, actionError } from '@/lib/session';
 import { isFutureDeparture, UUID_PATTERN } from '@/lib/domain';
-import { DORM_BUILDINGS, UNIVERSITIES } from '@/utils/constants';
+import { DORM_BUILDINGS } from '@/utils/constants';
 import { calculateSuggestedPrice } from '@/lib/pricing';
 import { ensureDriverDependencies, toDbTripInsertPayload } from '@/lib/mappers/tripMapper';
 import { redirect } from 'next/navigation';
@@ -16,10 +16,9 @@ export async function createTripAction(formData: FormData) {
   const destinationUniversity = value('destinationUniversity'), destinationCampus = value('destinationCampus') || null;
   const destinationBuilding = value('destinationBuilding') || null, notes = value('notes') || null;
   const paymentMethod = value('paymentMethod') || 'CASH', vehicleId = value('vehicleId');
-  const university = UNIVERSITIES.find(u => u.id === destinationUniversity);
   const buildings = DORM_BUILDINGS[pickupArea as keyof typeof DORM_BUILDINGS] as readonly string[] | undefined;
   if (!isFutureDeparture(date, pickupTime) || !buildings?.includes(pickupBuilding) || !pickupPoint || pickupPoint.length > 200 ||
-    !university || !destinationCampus || !(university.campuses as readonly string[]).includes(destinationCampus) ||
+    !/^[A-Z0-9]{2,20}$/.test(destinationUniversity) || !destinationCampus || destinationCampus.length > 150 ||
     !['CASH','BANK_TRANSFER'].includes(paymentMethod) || (notes?.length || 0) > 1000 || !UUID_PATTERN.test(vehicleId)) {
     return { error: 'Kiểm tra ngày giờ tương lai, điểm đón, trường/cơ sở và phương tiện.' };
   }

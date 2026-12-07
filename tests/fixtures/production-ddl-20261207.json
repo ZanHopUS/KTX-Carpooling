@@ -1,0 +1,1955 @@
+{
+  "enums": [
+    {
+      "labels": [
+        "active",
+        "suspended",
+        "banned",
+        "pending"
+      ],
+      "typname": "account_status"
+    },
+    {
+      "labels": [
+        "no_passenger",
+        "driver_cancelled",
+        "passenger_cancelled",
+        "schedule_changed",
+        "vehicle_problem",
+        "weather",
+        "other"
+      ],
+      "typname": "cancellation_reason"
+    },
+    {
+      "labels": [
+        "dorm_card",
+        "vehicle_registration"
+      ],
+      "typname": "document_type"
+    },
+    {
+      "labels": [
+        "dormitory",
+        "university"
+      ],
+      "typname": "location_type"
+    },
+    {
+      "labels": [
+        "trip_created",
+        "trip_request_received",
+        "trip_request_accepted",
+        "trip_request_rejected",
+        "trip_cancelled",
+        "trip_expired",
+        "trip_starting",
+        "late_reminder",
+        "return_trip_request",
+        "return_trip_accepted",
+        "return_trip_rejected",
+        "rating_available",
+        "verification_result",
+        "phone_shared",
+        "system"
+      ],
+      "typname": "notification_type"
+    },
+    {
+      "labels": [
+        "pending",
+        "reviewing",
+        "resolved",
+        "rejected"
+      ],
+      "typname": "report_status"
+    },
+    {
+      "labels": [
+        "pending",
+        "accepted",
+        "rejected",
+        "cancelled",
+        "expired"
+      ],
+      "typname": "return_request_status"
+    },
+    {
+      "labels": [
+        "active",
+        "inactive"
+      ],
+      "typname": "route_status"
+    },
+    {
+      "labels": [
+        "motorcycle"
+      ],
+      "typname": "travel_mode"
+    },
+    {
+      "labels": [
+        "pending",
+        "accepted",
+        "rejected",
+        "cancelled",
+        "expired"
+      ],
+      "typname": "trip_request_status"
+    },
+    {
+      "labels": [
+        "open",
+        "full",
+        "expired",
+        "in_progress",
+        "completed",
+        "cancelled"
+      ],
+      "typname": "trip_status"
+    },
+    {
+      "labels": [
+        "user",
+        "admin"
+      ],
+      "typname": "user_role"
+    },
+    {
+      "labels": [
+        "motorbike",
+        "electric_motorbike",
+        "other"
+      ],
+      "typname": "vehicle_type"
+    },
+    {
+      "labels": [
+        "unverified",
+        "pending",
+        "verified",
+        "rejected",
+        "expired"
+      ],
+      "typname": "verification_status"
+    }
+  ],
+  "tables": [
+    {
+      "name": "pricing_rules",
+      "columns": "id uuid not null default gen_random_uuid(),\nname text not null,\nbase_fare integer not null default 0,\nprice_per_km integer not null default 0,\nminimum_fare integer not null default 0,\nmaximum_fare integer,\nrounding_unit integer not null default 1000,\neffective_from timestamp with time zone not null default now(),\neffective_to timestamp with time zone,\nis_active boolean not null default true,\ncreated_at timestamp with time zone not null default now(),\nupdated_at timestamp with time zone not null default now(),\ncode character varying(100)"
+    },
+    {
+      "name": "locations",
+      "columns": "id uuid not null default gen_random_uuid(),\nname text not null,\naddress text not null,\nlatitude double precision,\nlongitude double precision,\narea_code text,\nis_predefined boolean not null default true,\nis_active boolean not null default true,\ncreated_at timestamp with time zone not null default now(),\nupdated_at timestamp with time zone not null default now(),\ninstitution_type text,\ncampus_name text,\nsource_url text,\nverification_status text default 'pending'::text,\nverified_at timestamp with time zone"
+    },
+    {
+      "name": "profiles",
+      "columns": "id uuid not null,\nfull_name text not null,\nstudent_id text,\nemail text,\nphone text,\nuniversity text,\ndate_of_birth date,\navatar_url text,\nrole user_role not null default 'user'::user_role,\naccount_status account_status not null default 'pending'::account_status,\nverification_status verification_status not null default 'unverified'::verification_status,\ndorm_area text,\ndorm_building text,\ndorm_room text,\ndorm_status text,\nmessenger_user_id text,\naverage_rating numeric(3,2) not null default 0,\nrating_count integer not null default 0,\ncompleted_trip_count integer not null default 0,\ncancelled_trip_count integer not null default 0,\ncreated_at timestamp with time zone not null default now(),\nupdated_at timestamp with time zone not null default now()"
+    },
+    {
+      "name": "verified_student_records",
+      "columns": "id uuid not null default gen_random_uuid(),\nfull_name text not null,\ndate_of_birth date not null,\nuniversity text not null,\nstudent_id text,\ndorm_area text,\ndorm_building text,\nis_active boolean not null default true,\nimported_by uuid,\ncreated_at timestamp with time zone not null default now(),\nupdated_at timestamp with time zone not null default now()"
+    },
+    {
+      "name": "route_prices",
+      "columns": "id uuid not null default gen_random_uuid(),\nroute_id uuid not null,\npricing_rule_id uuid,\nsuggested_price integer not null,\ncurrency text not null default 'VND'::text,\nis_active boolean not null default true,\ncalculated_at timestamp with time zone not null default now(),\ncreated_at timestamp with time zone not null default now(),\nupdated_at timestamp with time zone not null default now()"
+    },
+    {
+      "name": "vehicles",
+      "columns": "id uuid not null default gen_random_uuid(),\nowner_id uuid not null,\nvehicle_type vehicle_type not null,\nbrand text,\nmodel text,\nlicense_plate text not null,\ncolor text,\nregistration_document_url text,\nverification_status verification_status not null default 'unverified'::verification_status,\nverification_note text,\nverified_by uuid,\nverified_at timestamp with time zone,\nis_active boolean not null default true,\ncreated_at timestamp with time zone not null default now(),\nupdated_at timestamp with time zone not null default now()"
+    },
+    {
+      "name": "document_verifications",
+      "columns": "id uuid not null default gen_random_uuid(),\nuser_id uuid not null,\nvehicle_id uuid,\ndocument_type document_type not null,\ndocument_url text not null,\nocr_data jsonb,\nextracted_full_name text,\nextracted_date_of_birth date,\nextracted_student_id text,\nextracted_university text,\nextracted_license_plate text,\nextracted_vehicle_type text,\nextracted_vehicle_color text,\nmatching_result jsonb,\nstatus verification_status not null default 'pending'::verification_status,\nrejection_reason text,\nreviewed_by uuid,\nreviewed_at timestamp with time zone,\ncreated_at timestamp with time zone not null default now(),\nupdated_at timestamp with time zone not null default now()"
+    },
+    {
+      "name": "trip_requests",
+      "columns": "id uuid not null default gen_random_uuid(),\ntrip_id uuid not null,\npassenger_id uuid not null,\nmessage text,\nstatus trip_request_status not null default 'pending'::trip_request_status,\nresponded_at timestamp with time zone,\nresponded_by uuid,\ncreated_at timestamp with time zone not null default now(),\nupdated_at timestamp with time zone not null default now()"
+    },
+    {
+      "name": "cancellations",
+      "columns": "id uuid not null default gen_random_uuid(),\ntrip_id uuid,\ntrip_request_id uuid,\ncancelled_by uuid not null,\nreason cancellation_reason not null,\nnote text,\ncreated_at timestamp with time zone not null default now()"
+    },
+    {
+      "name": "ratings",
+      "columns": "id uuid not null default gen_random_uuid(),\ntrip_id uuid not null,\nfrom_user_id uuid not null,\nto_user_id uuid not null,\nscore integer not null,\ncomment text,\navailable_at timestamp with time zone not null,\ncreated_at timestamp with time zone not null default now()"
+    },
+    {
+      "name": "return_trip_requests",
+      "columns": "id uuid not null default gen_random_uuid(),\noriginal_trip_id uuid not null,\npassenger_id uuid not null,\ndriver_id uuid not null,\nstatus return_request_status not null default 'pending'::return_request_status,\nrequested_at timestamp with time zone not null default now(),\nresponded_at timestamp with time zone,\nresponse_note text,\nmessenger_message_id text,\ncreated_at timestamp with time zone not null default now(),\nupdated_at timestamp with time zone not null default now()"
+    },
+    {
+      "name": "contact_logs",
+      "columns": "id uuid not null default gen_random_uuid(),\ntrip_id uuid not null,\nrequester_id uuid not null,\ntarget_user_id uuid not null,\ncontact_type text not null default 'phone'::text,\nmessenger_message_id text,\ncreated_at timestamp with time zone not null default now()"
+    },
+    {
+      "name": "notifications",
+      "columns": "id uuid not null default gen_random_uuid(),\nuser_id uuid not null,\ntype notification_type not null,\ntitle text not null,\ncontent text not null,\nrelated_trip_id uuid,\nrelated_request_id uuid,\nis_read boolean not null default false,\nsent_to_messenger boolean not null default false,\nmessenger_message_id text,\ncreated_at timestamp with time zone not null default now()"
+    },
+    {
+      "name": "trip_reports",
+      "columns": "id uuid not null default gen_random_uuid(),\ntrip_id uuid not null,\nreporter_id uuid not null,\nreported_user_id uuid not null,\nreason text not null,\ndescription text,\nstatus report_status not null default 'pending'::report_status,\nreviewed_by uuid,\nreviewed_at timestamp with time zone,\nresolution_note text,\ncreated_at timestamp with time zone not null default now()"
+    },
+    {
+      "name": "routes",
+      "columns": "id uuid not null default gen_random_uuid(),\nstart_location_id uuid not null,\ndestination_location_id uuid not null,\ntravel_mode travel_mode not null default 'motorcycle'::travel_mode,\ndistance_meters integer not null,\nduration_seconds integer not null,\nprovider text,\nprovider_route_id text,\nroute_geometry jsonb,\nstatus route_status not null default 'active'::route_status,\ncalculated_at timestamp with time zone not null default now(),\ncreated_at timestamp with time zone not null default now(),\nupdated_at timestamp with time zone not null default now(),\nroute_code text"
+    },
+    {
+      "name": "admin_actions",
+      "columns": "id uuid not null default gen_random_uuid(),\nadmin_id uuid not null,\naction_type text not null,\ntarget_table text,\ntarget_id uuid,\nold_data jsonb,\nnew_data jsonb,\nnote text,\ncreated_at timestamp with time zone not null default now()"
+    },
+    {
+      "name": "trips",
+      "columns": "id uuid not null default gen_random_uuid(),\ndriver_id uuid not null,\nvehicle_id uuid not null,\nroute_id uuid not null,\npickup_location_id uuid not null,\ntrip_date date not null,\ndeparture_time time without time zone not null,\nclass_start_time time without time zone not null,\nclass_end_time time without time zone not null,\ndistance_meters_snapshot integer not null,\nduration_seconds_snapshot integer not null,\nprice_snapshot integer not null,\ncurrency text not null default 'VND'::text,\nnote text,\nstatus trip_status not null default 'open'::trip_status,\naccepted_passenger_id uuid,\naccepted_request_id uuid,\ncancelled_by uuid,\ncancelled_at timestamp with time zone,\ncancellation_reason cancellation_reason,\ncancellation_note text,\nexpired_at timestamp with time zone,\nstarted_at timestamp with time zone,\ncompleted_at timestamp with time zone,\ncreated_at timestamp with time zone not null default now(),\nupdated_at timestamp with time zone not null default now(),\ndate date,\npickup_time text,\npickup_area text,\npickup_building text,\npickup_point text,\ndestination_university text,\ndestination_campus text,\ndestination_building text,\ndistance_km numeric,\nsuggested_price numeric,\navailable_seats integer not null default 1,\npayment_method text default 'CASH'::text,\nnotes text"
+    },
+    {
+      "name": "messages",
+      "columns": "id uuid not null default gen_random_uuid(),\ntrip_id uuid not null,\nsender_id uuid not null,\ncontent text not null,\ncreated_at timestamp with time zone not null default now()"
+    }
+  ],
+  "triggers": [
+    "CREATE TRIGGER profiles_set_updated_at BEFORE UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+    "CREATE TRIGGER locations_set_updated_at BEFORE UPDATE ON public.locations FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+    "CREATE TRIGGER routes_set_updated_at BEFORE UPDATE ON public.routes FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+    "CREATE TRIGGER pricing_rules_set_updated_at BEFORE UPDATE ON public.pricing_rules FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+    "CREATE TRIGGER route_prices_set_updated_at BEFORE UPDATE ON public.route_prices FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+    "CREATE TRIGGER vehicles_set_updated_at BEFORE UPDATE ON public.vehicles FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+    "CREATE TRIGGER document_verifications_set_updated_at BEFORE UPDATE ON public.document_verifications FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+    "CREATE TRIGGER trips_set_updated_at BEFORE UPDATE ON public.trips FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+    "CREATE TRIGGER trip_requests_set_updated_at BEFORE UPDATE ON public.trip_requests FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+    "CREATE TRIGGER return_trip_requests_set_updated_at BEFORE UPDATE ON public.return_trip_requests FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+    "CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION handle_new_user()",
+    "CREATE TRIGGER ratings_update_profile_statistics AFTER INSERT ON public.ratings FOR EACH ROW EXECUTE FUNCTION update_rating_statistics()"
+  ],
+  "constraints": [
+    {
+      "conname": "ratings_trip_id_fkey",
+      "definition": "FOREIGN KEY (trip_id) REFERENCES trips(id) ON DELETE CASCADE",
+      "table_name": "ratings"
+    },
+    {
+      "conname": "ratings_from_user_id_fkey",
+      "definition": "FOREIGN KEY (from_user_id) REFERENCES profiles(id) ON DELETE RESTRICT",
+      "table_name": "ratings"
+    },
+    {
+      "conname": "ratings_to_user_id_fkey",
+      "definition": "FOREIGN KEY (to_user_id) REFERENCES profiles(id) ON DELETE RESTRICT",
+      "table_name": "ratings"
+    },
+    {
+      "conname": "return_driver_passenger_different",
+      "definition": "CHECK ((driver_id <> passenger_id))",
+      "table_name": "return_trip_requests"
+    },
+    {
+      "conname": "return_trip_requests_pkey",
+      "definition": "PRIMARY KEY (id)",
+      "table_name": "return_trip_requests"
+    },
+    {
+      "conname": "one_return_request_per_trip",
+      "definition": "UNIQUE (original_trip_id, passenger_id)",
+      "table_name": "return_trip_requests"
+    },
+    {
+      "conname": "return_trip_requests_original_trip_id_fkey",
+      "definition": "FOREIGN KEY (original_trip_id) REFERENCES trips(id) ON DELETE CASCADE",
+      "table_name": "return_trip_requests"
+    },
+    {
+      "conname": "return_trip_requests_passenger_id_fkey",
+      "definition": "FOREIGN KEY (passenger_id) REFERENCES profiles(id) ON DELETE RESTRICT",
+      "table_name": "return_trip_requests"
+    },
+    {
+      "conname": "return_trip_requests_driver_id_fkey",
+      "definition": "FOREIGN KEY (driver_id) REFERENCES profiles(id) ON DELETE RESTRICT",
+      "table_name": "return_trip_requests"
+    },
+    {
+      "conname": "contact_users_different",
+      "definition": "CHECK ((requester_id <> target_user_id))",
+      "table_name": "contact_logs"
+    },
+    {
+      "conname": "contact_logs_pkey",
+      "definition": "PRIMARY KEY (id)",
+      "table_name": "contact_logs"
+    },
+    {
+      "conname": "contact_logs_trip_id_fkey",
+      "definition": "FOREIGN KEY (trip_id) REFERENCES trips(id) ON DELETE CASCADE",
+      "table_name": "contact_logs"
+    },
+    {
+      "conname": "contact_logs_requester_id_fkey",
+      "definition": "FOREIGN KEY (requester_id) REFERENCES profiles(id) ON DELETE RESTRICT",
+      "table_name": "contact_logs"
+    },
+    {
+      "conname": "contact_logs_target_user_id_fkey",
+      "definition": "FOREIGN KEY (target_user_id) REFERENCES profiles(id) ON DELETE RESTRICT",
+      "table_name": "contact_logs"
+    },
+    {
+      "conname": "notifications_pkey",
+      "definition": "PRIMARY KEY (id)",
+      "table_name": "notifications"
+    },
+    {
+      "conname": "notifications_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE",
+      "table_name": "notifications"
+    },
+    {
+      "conname": "notifications_related_trip_id_fkey",
+      "definition": "FOREIGN KEY (related_trip_id) REFERENCES trips(id) ON DELETE CASCADE",
+      "table_name": "notifications"
+    },
+    {
+      "conname": "notifications_related_request_id_fkey",
+      "definition": "FOREIGN KEY (related_request_id) REFERENCES trip_requests(id) ON DELETE CASCADE",
+      "table_name": "notifications"
+    },
+    {
+      "conname": "report_users_different",
+      "definition": "CHECK ((reporter_id <> reported_user_id))",
+      "table_name": "trip_reports"
+    },
+    {
+      "conname": "trip_reports_pkey",
+      "definition": "PRIMARY KEY (id)",
+      "table_name": "trip_reports"
+    },
+    {
+      "conname": "trip_reports_trip_id_fkey",
+      "definition": "FOREIGN KEY (trip_id) REFERENCES trips(id) ON DELETE CASCADE",
+      "table_name": "trip_reports"
+    },
+    {
+      "conname": "trip_reports_reporter_id_fkey",
+      "definition": "FOREIGN KEY (reporter_id) REFERENCES profiles(id) ON DELETE RESTRICT",
+      "table_name": "trip_reports"
+    },
+    {
+      "conname": "trip_reports_reported_user_id_fkey",
+      "definition": "FOREIGN KEY (reported_user_id) REFERENCES profiles(id) ON DELETE RESTRICT",
+      "table_name": "trip_reports"
+    },
+    {
+      "conname": "trip_reports_reviewed_by_fkey",
+      "definition": "FOREIGN KEY (reviewed_by) REFERENCES profiles(id) ON DELETE SET NULL",
+      "table_name": "trip_reports"
+    },
+    {
+      "conname": "admin_actions_pkey",
+      "definition": "PRIMARY KEY (id)",
+      "table_name": "admin_actions"
+    },
+    {
+      "conname": "admin_actions_admin_id_fkey",
+      "definition": "FOREIGN KEY (admin_id) REFERENCES profiles(id) ON DELETE RESTRICT",
+      "table_name": "admin_actions"
+    },
+    {
+      "conname": "trips_accepted_request_id_fkey",
+      "definition": "FOREIGN KEY (accepted_request_id) REFERENCES trip_requests(id) ON DELETE SET NULL",
+      "table_name": "trips"
+    },
+    {
+      "conname": "profiles_average_rating_check",
+      "definition": "CHECK (((average_rating >= (0)::numeric) AND (average_rating <= (5)::numeric)))",
+      "table_name": "profiles"
+    },
+    {
+      "conname": "profiles_rating_count_check",
+      "definition": "CHECK ((rating_count >= 0))",
+      "table_name": "profiles"
+    },
+    {
+      "conname": "profiles_completed_trip_count_check",
+      "definition": "CHECK ((completed_trip_count >= 0))",
+      "table_name": "profiles"
+    },
+    {
+      "conname": "profiles_cancelled_trip_count_check",
+      "definition": "CHECK ((cancelled_trip_count >= 0))",
+      "table_name": "profiles"
+    },
+    {
+      "conname": "profiles_pkey",
+      "definition": "PRIMARY KEY (id)",
+      "table_name": "profiles"
+    },
+    {
+      "conname": "profiles_id_fkey",
+      "definition": "FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE",
+      "table_name": "profiles"
+    },
+    {
+      "conname": "verified_student_records_pkey",
+      "definition": "PRIMARY KEY (id)",
+      "table_name": "verified_student_records"
+    },
+    {
+      "conname": "verified_student_records_imported_by_fkey",
+      "definition": "FOREIGN KEY (imported_by) REFERENCES profiles(id) ON DELETE SET NULL",
+      "table_name": "verified_student_records"
+    },
+    {
+      "conname": "locations_pkey",
+      "definition": "PRIMARY KEY (id)",
+      "table_name": "locations"
+    },
+    {
+      "conname": "routes_distance_meters_check",
+      "definition": "CHECK ((distance_meters > 0))",
+      "table_name": "routes"
+    },
+    {
+      "conname": "routes_duration_seconds_check",
+      "definition": "CHECK ((duration_seconds > 0))",
+      "table_name": "routes"
+    },
+    {
+      "conname": "routes_different_locations",
+      "definition": "CHECK ((start_location_id <> destination_location_id))",
+      "table_name": "routes"
+    },
+    {
+      "conname": "routes_pkey",
+      "definition": "PRIMARY KEY (id)",
+      "table_name": "routes"
+    },
+    {
+      "conname": "routes_unique_pair",
+      "definition": "UNIQUE (start_location_id, destination_location_id, travel_mode)",
+      "table_name": "routes"
+    },
+    {
+      "conname": "routes_start_location_id_fkey",
+      "definition": "FOREIGN KEY (start_location_id) REFERENCES locations(id) ON DELETE RESTRICT",
+      "table_name": "routes"
+    },
+    {
+      "conname": "routes_destination_location_id_fkey",
+      "definition": "FOREIGN KEY (destination_location_id) REFERENCES locations(id) ON DELETE RESTRICT",
+      "table_name": "routes"
+    },
+    {
+      "conname": "pricing_rules_base_fare_check",
+      "definition": "CHECK ((base_fare >= 0))",
+      "table_name": "pricing_rules"
+    },
+    {
+      "conname": "pricing_rules_price_per_km_check",
+      "definition": "CHECK ((price_per_km >= 0))",
+      "table_name": "pricing_rules"
+    },
+    {
+      "conname": "pricing_rules_minimum_fare_check",
+      "definition": "CHECK ((minimum_fare >= 0))",
+      "table_name": "pricing_rules"
+    },
+    {
+      "conname": "pricing_rules_check",
+      "definition": "CHECK (((maximum_fare IS NULL) OR (maximum_fare >= minimum_fare)))",
+      "table_name": "pricing_rules"
+    },
+    {
+      "conname": "pricing_rules_rounding_unit_check",
+      "definition": "CHECK ((rounding_unit > 0))",
+      "table_name": "pricing_rules"
+    },
+    {
+      "conname": "pricing_rules_pkey",
+      "definition": "PRIMARY KEY (id)",
+      "table_name": "pricing_rules"
+    },
+    {
+      "conname": "route_prices_suggested_price_check",
+      "definition": "CHECK ((suggested_price >= 0))",
+      "table_name": "route_prices"
+    },
+    {
+      "conname": "route_prices_pkey",
+      "definition": "PRIMARY KEY (id)",
+      "table_name": "route_prices"
+    },
+    {
+      "conname": "route_prices_route_id_fkey",
+      "definition": "FOREIGN KEY (route_id) REFERENCES routes(id) ON DELETE RESTRICT",
+      "table_name": "route_prices"
+    },
+    {
+      "conname": "route_prices_pricing_rule_id_fkey",
+      "definition": "FOREIGN KEY (pricing_rule_id) REFERENCES pricing_rules(id) ON DELETE SET NULL",
+      "table_name": "route_prices"
+    },
+    {
+      "conname": "vehicles_pkey",
+      "definition": "PRIMARY KEY (id)",
+      "table_name": "vehicles"
+    },
+    {
+      "conname": "vehicles_owner_id_fkey",
+      "definition": "FOREIGN KEY (owner_id) REFERENCES profiles(id) ON DELETE CASCADE",
+      "table_name": "vehicles"
+    },
+    {
+      "conname": "vehicles_verified_by_fkey",
+      "definition": "FOREIGN KEY (verified_by) REFERENCES profiles(id) ON DELETE SET NULL",
+      "table_name": "vehicles"
+    },
+    {
+      "conname": "document_vehicle_required",
+      "definition": "CHECK ((((document_type = 'vehicle_registration'::document_type) AND (vehicle_id IS NOT NULL)) OR ((document_type = 'dorm_card'::document_type) AND (vehicle_id IS NULL))))",
+      "table_name": "document_verifications"
+    },
+    {
+      "conname": "document_verifications_pkey",
+      "definition": "PRIMARY KEY (id)",
+      "table_name": "document_verifications"
+    },
+    {
+      "conname": "document_verifications_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE",
+      "table_name": "document_verifications"
+    },
+    {
+      "conname": "document_verifications_vehicle_id_fkey",
+      "definition": "FOREIGN KEY (vehicle_id) REFERENCES vehicles(id) ON DELETE CASCADE",
+      "table_name": "document_verifications"
+    },
+    {
+      "conname": "document_verifications_reviewed_by_fkey",
+      "definition": "FOREIGN KEY (reviewed_by) REFERENCES profiles(id) ON DELETE SET NULL",
+      "table_name": "document_verifications"
+    },
+    {
+      "conname": "trips_distance_meters_snapshot_check",
+      "definition": "CHECK ((distance_meters_snapshot > 0))",
+      "table_name": "trips"
+    },
+    {
+      "conname": "trips_duration_seconds_snapshot_check",
+      "definition": "CHECK ((duration_seconds_snapshot > 0))",
+      "table_name": "trips"
+    },
+    {
+      "conname": "trips_price_snapshot_check",
+      "definition": "CHECK ((price_snapshot >= 0))",
+      "table_name": "trips"
+    },
+    {
+      "conname": "valid_class_time",
+      "definition": "CHECK ((class_end_time > class_start_time))",
+      "table_name": "trips"
+    },
+    {
+      "conname": "pickup_must_exist",
+      "definition": "CHECK ((pickup_location_id IS NOT NULL))",
+      "table_name": "trips"
+    },
+    {
+      "conname": "trips_pkey",
+      "definition": "PRIMARY KEY (id)",
+      "table_name": "trips"
+    },
+    {
+      "conname": "trips_driver_id_fkey",
+      "definition": "FOREIGN KEY (driver_id) REFERENCES profiles(id) ON DELETE RESTRICT",
+      "table_name": "trips"
+    },
+    {
+      "conname": "trips_vehicle_id_fkey",
+      "definition": "FOREIGN KEY (vehicle_id) REFERENCES vehicles(id) ON DELETE RESTRICT",
+      "table_name": "trips"
+    },
+    {
+      "conname": "trips_route_id_fkey",
+      "definition": "FOREIGN KEY (route_id) REFERENCES routes(id) ON DELETE RESTRICT",
+      "table_name": "trips"
+    },
+    {
+      "conname": "trips_pickup_location_id_fkey",
+      "definition": "FOREIGN KEY (pickup_location_id) REFERENCES locations(id) ON DELETE RESTRICT",
+      "table_name": "trips"
+    },
+    {
+      "conname": "trips_accepted_passenger_id_fkey",
+      "definition": "FOREIGN KEY (accepted_passenger_id) REFERENCES profiles(id) ON DELETE SET NULL",
+      "table_name": "trips"
+    },
+    {
+      "conname": "trips_cancelled_by_fkey",
+      "definition": "FOREIGN KEY (cancelled_by) REFERENCES profiles(id) ON DELETE SET NULL",
+      "table_name": "trips"
+    },
+    {
+      "conname": "passenger_cannot_be_driver",
+      "definition": "CHECK ((passenger_id IS NOT NULL))",
+      "table_name": "trip_requests"
+    },
+    {
+      "conname": "trip_requests_pkey",
+      "definition": "PRIMARY KEY (id)",
+      "table_name": "trip_requests"
+    },
+    {
+      "conname": "trip_requests_trip_id_fkey",
+      "definition": "FOREIGN KEY (trip_id) REFERENCES trips(id) ON DELETE CASCADE",
+      "table_name": "trip_requests"
+    },
+    {
+      "conname": "trip_requests_passenger_id_fkey",
+      "definition": "FOREIGN KEY (passenger_id) REFERENCES profiles(id) ON DELETE RESTRICT",
+      "table_name": "trip_requests"
+    },
+    {
+      "conname": "trip_requests_responded_by_fkey",
+      "definition": "FOREIGN KEY (responded_by) REFERENCES profiles(id) ON DELETE SET NULL",
+      "table_name": "trip_requests"
+    },
+    {
+      "conname": "cancellation_target_required",
+      "definition": "CHECK (((trip_id IS NOT NULL) OR (trip_request_id IS NOT NULL)))",
+      "table_name": "cancellations"
+    },
+    {
+      "conname": "cancellations_pkey",
+      "definition": "PRIMARY KEY (id)",
+      "table_name": "cancellations"
+    },
+    {
+      "conname": "cancellations_trip_id_fkey",
+      "definition": "FOREIGN KEY (trip_id) REFERENCES trips(id) ON DELETE SET NULL",
+      "table_name": "cancellations"
+    },
+    {
+      "conname": "cancellations_trip_request_id_fkey",
+      "definition": "FOREIGN KEY (trip_request_id) REFERENCES trip_requests(id) ON DELETE SET NULL",
+      "table_name": "cancellations"
+    },
+    {
+      "conname": "cancellations_cancelled_by_fkey",
+      "definition": "FOREIGN KEY (cancelled_by) REFERENCES profiles(id) ON DELETE RESTRICT",
+      "table_name": "cancellations"
+    },
+    {
+      "conname": "ratings_score_check",
+      "definition": "CHECK (((score >= 1) AND (score <= 5)))",
+      "table_name": "ratings"
+    },
+    {
+      "conname": "rating_not_self",
+      "definition": "CHECK ((from_user_id <> to_user_id))",
+      "table_name": "ratings"
+    },
+    {
+      "conname": "ratings_pkey",
+      "definition": "PRIMARY KEY (id)",
+      "table_name": "ratings"
+    },
+    {
+      "conname": "one_rating_per_trip_user",
+      "definition": "UNIQUE (trip_id, from_user_id)",
+      "table_name": "ratings"
+    },
+    {
+      "conname": "locations_verification_status_check",
+      "definition": "CHECK ((verification_status = ANY (ARRAY['pending'::text, 'needs_review'::text, 'verified'::text, 'rejected'::text])))",
+      "table_name": "locations"
+    },
+    {
+      "conname": "locations_institution_type_check",
+      "definition": "CHECK ((institution_type = ANY (ARRAY['university'::text, 'university_school'::text, 'university_branch'::text, 'college'::text, 'academy'::text, 'representative_office'::text, 'dormitory'::text, 'other'::text])))",
+      "table_name": "locations"
+    },
+    {
+      "conname": "messages_content_not_empty",
+      "definition": "CHECK ((TRIM(BOTH FROM content) <> ''::text))",
+      "table_name": "messages"
+    },
+    {
+      "conname": "messages_pkey",
+      "definition": "PRIMARY KEY (id)",
+      "table_name": "messages"
+    },
+    {
+      "conname": "messages_trip_id_fkey",
+      "definition": "FOREIGN KEY (trip_id) REFERENCES trips(id) ON DELETE CASCADE",
+      "table_name": "messages"
+    },
+    {
+      "conname": "messages_sender_id_fkey",
+      "definition": "FOREIGN KEY (sender_id) REFERENCES profiles(id)",
+      "table_name": "messages"
+    }
+  ],
+  "table_grants": [
+    {
+      "grantee": "anon",
+      "table_name": "pricing_rules",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "pricing_rules",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "pricing_rules",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "pricing_rules",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "pricing_rules",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "pricing_rules",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "pricing_rules",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "pricing_rules",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "pricing_rules",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "pricing_rules",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "pricing_rules",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "pricing_rules",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "pricing_rules",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "pricing_rules",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "locations",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "locations",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "locations",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "locations",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "locations",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "locations",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "locations",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "locations",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "locations",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "locations",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "locations",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "locations",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "locations",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "locations",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "profiles",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "profiles",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "profiles",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "profiles",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "profiles",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "profiles",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "profiles",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "profiles",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "profiles",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "profiles",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "profiles",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "profiles",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "profiles",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "profiles",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "verified_student_records",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "verified_student_records",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "verified_student_records",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "verified_student_records",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "verified_student_records",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "verified_student_records",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "verified_student_records",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "verified_student_records",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "verified_student_records",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "verified_student_records",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "verified_student_records",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "verified_student_records",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "verified_student_records",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "verified_student_records",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "route_prices",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "route_prices",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "route_prices",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "route_prices",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "route_prices",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "route_prices",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "route_prices",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "route_prices",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "route_prices",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "route_prices",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "route_prices",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "route_prices",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "route_prices",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "route_prices",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "vehicles",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "vehicles",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "vehicles",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "vehicles",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "vehicles",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "vehicles",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "vehicles",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "vehicles",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "vehicles",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "vehicles",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "vehicles",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "vehicles",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "vehicles",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "vehicles",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "document_verifications",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "document_verifications",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "document_verifications",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "document_verifications",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "document_verifications",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "document_verifications",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "document_verifications",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "document_verifications",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "document_verifications",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "document_verifications",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "document_verifications",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "document_verifications",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "document_verifications",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "document_verifications",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "trip_requests",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "trip_requests",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "trip_requests",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "trip_requests",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "trip_requests",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "trip_requests",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "trip_requests",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "trip_requests",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "trip_requests",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "trip_requests",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "trip_requests",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "trip_requests",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "trip_requests",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "trip_requests",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "cancellations",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "cancellations",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "cancellations",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "cancellations",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "cancellations",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "cancellations",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "cancellations",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "cancellations",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "cancellations",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "cancellations",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "cancellations",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "cancellations",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "cancellations",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "cancellations",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "ratings",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "ratings",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "ratings",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "ratings",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "ratings",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "ratings",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "ratings",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "ratings",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "ratings",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "ratings",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "ratings",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "ratings",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "ratings",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "ratings",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "return_trip_requests",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "return_trip_requests",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "return_trip_requests",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "return_trip_requests",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "return_trip_requests",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "return_trip_requests",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "return_trip_requests",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "return_trip_requests",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "return_trip_requests",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "return_trip_requests",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "return_trip_requests",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "return_trip_requests",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "return_trip_requests",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "return_trip_requests",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "contact_logs",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "contact_logs",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "contact_logs",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "contact_logs",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "contact_logs",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "contact_logs",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "contact_logs",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "contact_logs",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "contact_logs",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "contact_logs",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "contact_logs",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "contact_logs",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "contact_logs",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "contact_logs",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "notifications",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "notifications",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "notifications",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "notifications",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "notifications",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "notifications",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "notifications",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "notifications",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "notifications",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "notifications",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "notifications",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "notifications",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "notifications",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "notifications",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "trip_reports",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "trip_reports",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "trip_reports",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "trip_reports",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "trip_reports",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "trip_reports",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "trip_reports",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "trip_reports",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "trip_reports",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "trip_reports",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "trip_reports",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "trip_reports",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "trip_reports",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "trip_reports",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "routes",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "routes",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "routes",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "routes",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "routes",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "routes",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "routes",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "routes",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "routes",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "routes",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "routes",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "routes",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "routes",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "routes",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "admin_actions",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "admin_actions",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "admin_actions",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "admin_actions",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "admin_actions",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "admin_actions",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "admin_actions",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "admin_actions",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "admin_actions",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "admin_actions",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "admin_actions",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "admin_actions",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "admin_actions",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "admin_actions",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "trips",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "trips",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "trips",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "trips",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "trips",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "trips",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "trips",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "trips",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "trips",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "trips",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "trips",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "trips",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "trips",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "trips",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "messages",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "messages",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "messages",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "messages",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "messages",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "messages",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "anon",
+      "table_name": "messages",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "messages",
+      "privilege_type": "INSERT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "messages",
+      "privilege_type": "SELECT"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "messages",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "messages",
+      "privilege_type": "DELETE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "messages",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "messages",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "grantee": "authenticated",
+      "table_name": "messages",
+      "privilege_type": "TRIGGER"
+    }
+  ],
+  "column_grants": []
+}
