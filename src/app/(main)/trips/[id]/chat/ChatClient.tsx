@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef,useState,useTransition} from 'react';
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import {createClient} from '@/utils/supabase/client';
 import type {Trip,Message,UserProfile} from '@/types/database';
 import {sendMessageAction,submitRatingAction} from './actions';
@@ -56,10 +57,10 @@ export default function ChatClient({trip,currentUser,otherUser,initialMessages,r
     if(!content.trim()||pending)return;
     start(async()=>{setError('');try{const result=await sendMessageAction(trip.id,content);if(result.error)setError(result.error);else if(result.message){setMessages(prev=>mergeMessages(prev,[result.message as Message]));setInput('');}}catch{setError('Không gửi được tin nhắn. Nội dung của bạn vẫn được giữ lại.');}});
   }
-  return <div className="space-y-4"><header className="rounded-3xl border bg-white p-5 space-y-2"><Link className="text-sm text-blue-700" href={'/trips/'+trip.id}>← Chi tiết chuyến</Link><h1 className="text-xl font-bold">Trò chuyện với {otherUser.full_name}</h1><p className="text-xs text-slate-600" role="status">{connection}</p></header>
+  return <div className="space-y-4"><header className="surface-card space-y-4"><Link className="text-xs text-blue-700" href={'/trips/'+trip.id}>← Chi tiết chuyến</Link><div className="flex items-center gap-4"><Avatar name={otherUser.full_name} size={48}/><div><h1 className="text-xl font-bold">Trò chuyện với {otherUser.full_name}</h1><p className="mt-2 text-xs text-slate-600" role="status">{connection}</p></div></div></header>
     {currentUser.id===trip.driver_id&&<TripControls tripId={trip.id} status={trip.status}/>}
     {error&&<p role="alert" className="rounded-xl bg-red-50 p-3 text-red-700">{error}</p>}
-    <div role="log" aria-label="Tin nhắn chuyến đi" aria-live="polite" className="h-96 space-y-3 overflow-y-auto rounded-3xl border bg-white p-4">
+    <div role="log" aria-label="Tin nhắn chuyến đi" aria-live="polite" className="chat-messages h-96 space-y-3 overflow-y-auto rounded-3xl border bg-white p-4">
       {!messages.length&&<p className="text-center text-sm text-slate-500">Trao đổi điểm đón và đặc điểm xe tại đây.</p>}
       {messages.map(m=><div key={m.id} className={'flex '+(m.sender_id===currentUser.id?'justify-end':'justify-start')}><div className={'max-w-[85%] rounded-2xl px-4 py-2 '+(m.sender_id===currentUser.id?'bg-blue-600 text-white':'bg-slate-100 text-slate-900')}><p className="whitespace-pre-wrap break-words text-sm">{m.content}</p><time className="text-[10px] opacity-75">{new Date(m.created_at).toLocaleTimeString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit'})}</time></div></div>)}
       <div ref={bottom}/>

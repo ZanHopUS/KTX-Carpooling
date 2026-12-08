@@ -1,4 +1,5 @@
 'use client';
+import Avatar from '@/components/Avatar';
 
 import { useState } from 'react';
 import Link from 'next/link';
@@ -89,13 +90,11 @@ export default function RequestsClient({ sentRequests, receivedRequests }: Reque
               return (
                 <div
                   key={req.id}
-                  className="p-6 bg-white rounded-3xl border border-slate-200/80 shadow-xs space-y-4"
+                  className="surface-card space-y-4"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm">
-                        {passenger?.full_name?.slice(0, 1) || 'H'}
-                      </div>
+                      <Avatar name={passenger?.full_name || 'Hành khách'} />
                       <div>
                         <div className="flex items-center gap-1.5">
                           <h4 className="font-bold text-slate-900 text-sm">

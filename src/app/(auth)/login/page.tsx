@@ -53,8 +53,6 @@ export default function LoginPage() {
           </div>
         )}
 
-        <Link className="block text-sm text-blue-700" href="/forgot-password">Quên mật khẩu?</Link>
-        <Link className="block text-sm text-blue-700" href="/check-email">Gửi lại email xác nhận</Link>
         {/* Form */}
         <form method="post" onSubmit={handleSubmit}><fieldset disabled={!hydrated||loading} className="space-y-4">
           <div>
@@ -87,6 +85,7 @@ export default function LoginPage() {
               placeholder="••••••••"
               className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-300 text-gray-900 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition"
             />
+            <div className="mt-3 text-right"><Link className="text-xs text-blue-700" href="/forgot-password">Quên mật khẩu?</Link></div>
           </div>
 
           <button
@@ -115,6 +114,7 @@ export default function LoginPage() {
             Đăng ký tài khoản sinh viên
           </Link>
         </div>
+        <div className="text-center"><Link className="text-xs text-slate-500 hover:text-blue-700" href="/check-email">Gửi lại email xác nhận</Link></div>
       </div>
     </div>
   );
