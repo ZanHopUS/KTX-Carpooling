@@ -4,6 +4,16 @@
 
 IN_PROGRESS. User yêu cầu bắt đầu triển khai kế hoạch và tiếp tục sau một lần ngắt. Mốc nguồn trước thay đổi: `ed52449`. Tài liệu kế hoạch chưa commit trước lượt này là thay đổi của cùng phiên làm việc, được giữ lại.
 
+### Bản sửa đã phát hành
+
+- Code commit: `ab03a6b000e4b8149ea42174da4c36624f54e588`.
+- Production deployment: `dpl_D8pMHzCQobu3n9id9FWza8pKjkKc`; đã promote đúng project `zan-hop/ktxcarpooling`.
+- Domain công khai health trả 200 và đúng SHA trên; candidate health và forgot-password đã kiểm tra trước promote.
+- CI push `48016771751` và PR `48016782216` đạt trên code commit này.
+- Rà deployment input: không có file `.env`, `.backups`, `.next-local`, khóa hay fixtures test được upload. Fixture local sau kiểm thử: 0 user UAT, 0 chuyến còn lại.
+- Không thay đổi schema/dữ liệu hoặc bật tắt email confirmation trên production trong đợt này.
+- PR #3 vẫn draft; không đánh dấu toàn bộ MVP DONE khi SMTP/admin production và backup/restore còn mở.
+
 ## Kiểm tra admin/email production
 
 - User xác nhận chưa đặt mật khẩu/đăng nhập được admin, và form forgot-password báo không gửi được yêu cầu.

@@ -6,6 +6,7 @@
 
 - Có stack Supabase local độc lập, Mailpit và app test riêng. 7 integration tests qua dịch vụ thật + 2 browser tests recovery/admin và chat hai context đã đạt.
 - Sửa gắn JWT trước khi join Realtime; bổ sung thông báo/mã chẩn đoán lỗi recovery an toàn. 53 unit/DB, typecheck/build đạt. Chi tiết `.ai/reports/MVP-EXECUTION-20261208.md`.
+- Bản sửa đã phát hành lên domain: commit code `ab03a6b`, deployment `dpl_D8pMHzCQobu3n9id9FWza8pKjkKc`; health xác nhận đúng SHA. 30 public E2E và CI push/PR đạt. Không đổi dữ liệu production.
 - Email/admin production chưa nghiệm thu: user báo form không gửi được yêu cầu; OAuth đọc logs chưa nhận callback. Đang chờ xác nhận Custom SMTP; không tự đổi mật khẩu hay chính sách auto-confirm.
 
 - Kế hoạch tiếp nối: `.ai/reports/MVP-NEXT-STEPS-20261208.md`. Ưu tiên P0: truy cập được admin → môi trường test/backup → UAT dịch vụ thật → sửa lỗi/chốt release → nhóm thử nhỏ.
