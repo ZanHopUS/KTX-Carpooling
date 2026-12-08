@@ -1,9 +1,11 @@
 import { createClient } from '@/utils/supabase/server';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { formatVND } from '@/lib/pricing';
 import TripRequestForm from './TripRequestForm';
-import { Trip, UserProfile, TripRequest } from '@/types/database';
+import { UserProfile } from '@/types/database';
+import TripControls from '@/components/TripControls';
 import { toAppTripDTO } from '@/lib/mappers/tripMapper';
 
 export default async function TripDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -47,27 +49,12 @@ export default async function TripDetailPage({ params }: { params: Promise<{ id:
       .select('id')
       .eq('trip_id', trip.id)
       .eq('passenger_id', user.id)
-      .not('status', 'eq', 'CANCELLED')
+      .in('status', ['pending', 'accepted'])
       .maybeSingle();
 
     if (existingReq) {
       userAlreadyRequested = true;
     }
-  }
-
-  // Fetch all requests if driver viewing
-  let requestsList: TripRequest[] = [];
-  if (isDriver) {
-    const { data: reqs } = await supabase
-      .from('trip_requests')
-      .select(`
-        *,
-        passenger:profiles!passenger_id (*)
-      `)
-      .eq('trip_id', trip.id)
-      .order('created_at', { ascending: false });
-
-    if (reqs) requestsList = reqs as TripRequest[];
   }
 
   return (
@@ -82,7 +69,7 @@ export default async function TripDetailPage({ params }: { params: Promise<{ id:
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Left Column: Trip Info */}
         <div className="md:col-span-2 space-y-6">
-          <div className="p-6 sm:p-8 bg-white rounded-3xl border border-slate-200/80 shadow-xs space-y-6">
+          <div className="surface-card space-y-6">
             {/* Status Header */}
             <div className="flex flex-wrap justify-between items-center gap-2 pb-5 border-b border-slate-100">
               <span className="px-3.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100">
@@ -91,6 +78,8 @@ export default async function TripDetailPage({ params }: { params: Promise<{ id:
                 {trip.status === 'ACCEPTED' && '✅ Đã chốt người đi cùng'}
                 {trip.status === 'COMPLETED' && '🎉 Đã hoàn thành'}
                 {trip.status === 'CANCELLED' && '🔴 Đã hủy'}
+                {trip.status === 'IN_PROGRESS' && 'Đang di chuyển'}
+                {trip.status === 'EXPIRED' && 'Đã hết hạn'}
               </span>
 
               <span className="text-xs text-slate-400 font-medium">
@@ -149,13 +138,11 @@ export default async function TripDetailPage({ params }: { params: Promise<{ id:
 
         {/* Right Column: Driver Card & Request Form */}
         <div className="space-y-6">
-          <div className="p-6 bg-white rounded-3xl border border-slate-200/80 shadow-xs space-y-4">
+          <div className="surface-card space-y-4">
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Thông tin Tài xế</h3>
 
             <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-black text-lg shadow-xs">
-                {driver?.full_name?.slice(0, 1) || 'S'}
-              </div>
+              <Avatar name={driver?.full_name || 'Sinh viên'} size={48} />
               <div className="space-y-0.5">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <h4 className="font-extrabold text-slate-900 text-sm">{driver?.full_name}</h4>
@@ -181,6 +168,10 @@ export default async function TripDetailPage({ params }: { params: Promise<{ id:
             </div>
           </div>
 
+          {isDriver && <TripControls tripId={trip.id} status={trip.status}/>}
+          <Link href={'/requests'} className="block text-sm text-blue-700">Quản lý yêu cầu đi cùng →</Link>
+          {['ACCEPTED','IN_PROGRESS','COMPLETED'].includes(trip.status) && <Link href={'/trips/'+trip.id+'/chat'} className="block text-sm text-blue-700">Mở chat / đánh giá →</Link>}
+          <Link href={'/reports?trip='+trip.id} className="block text-sm text-slate-600">Báo cáo sự cố</Link>
           {/* Request Form or Driver Info */}
           <TripRequestForm
             tripId={trip.id}

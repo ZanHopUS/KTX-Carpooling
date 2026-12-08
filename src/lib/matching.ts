@@ -1,4 +1,5 @@
 import { Trip, UserProfile } from '@/types/database';
+import { isFutureDeparture } from './domain';
 
 export interface MatchingCriteria {
   date: string;
@@ -38,6 +39,9 @@ export function getTimeDifferenceInMinutes(time1: string, time2: string): number
  */
 export function filterCompatibleTrips(trips: Trip[], criteria: MatchingCriteria): Trip[] {
   return trips.filter((trip) => {
+    if (!isFutureDeparture(trip.date, trip.pickup_time)) return false;
+    if (criteria.dorm_area && trip.pickup_area !== criteria.dorm_area) return false;
+    if (criteria.passenger_campus && trip.destination_campus !== criteria.passenger_campus) return false;
     // 1. Same date
     if (trip.date !== criteria.date) return false;
 

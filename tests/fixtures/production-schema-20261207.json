@@ -1,0 +1,3812 @@
+{
+  "capturedOn": "2026-12-07",
+  "projectRef": "majlmqaaqteprknwxnmc",
+  "tables": [
+    {
+      "name": "public.profiles",
+      "rls_enabled": true,
+      "rows": 0,
+      "comment": "Thông tin tài khoản người dùng. Một tài khoản có thể vừa là tài xế vừa là hành khách.",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "full_name",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "student_id",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "email",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "phone",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "university",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "date_of_birth",
+          "data_type": "date",
+          "format": "date",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "avatar_url",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "role",
+          "data_type": "USER-DEFINED",
+          "format": "user_role",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "'user'::user_role",
+          "enums": [
+            "user",
+            "admin"
+          ]
+        },
+        {
+          "name": "account_status",
+          "data_type": "USER-DEFINED",
+          "format": "account_status",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "'pending'::account_status",
+          "enums": [
+            "active",
+            "suspended",
+            "banned",
+            "pending"
+          ]
+        },
+        {
+          "name": "verification_status",
+          "data_type": "USER-DEFINED",
+          "format": "verification_status",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "'unverified'::verification_status",
+          "enums": [
+            "unverified",
+            "pending",
+            "verified",
+            "rejected",
+            "expired"
+          ]
+        },
+        {
+          "name": "dorm_area",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "dorm_building",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "dorm_room",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "dorm_status",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "messenger_user_id",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "average_rating",
+          "data_type": "numeric",
+          "format": "numeric",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "0",
+          "check": "average_rating >= 0::numeric AND average_rating <= 5::numeric"
+        },
+        {
+          "name": "rating_count",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "0",
+          "check": "rating_count >= 0"
+        },
+        {
+          "name": "completed_trip_count",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "0",
+          "check": "completed_trip_count >= 0"
+        },
+        {
+          "name": "cancelled_trip_count",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "0",
+          "check": "cancelled_trip_count >= 0"
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "return_trip_requests_driver_id_fkey",
+          "source_table": "public.return_trip_requests",
+          "source_columns": [
+            "driver_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "profiles_id_fkey",
+          "source_table": "public.profiles",
+          "source_columns": [
+            "id"
+          ],
+          "target_table": "auth.users",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "verified_student_records_imported_by_fkey",
+          "source_table": "public.verified_student_records",
+          "source_columns": [
+            "imported_by"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "vehicles_owner_id_fkey",
+          "source_table": "public.vehicles",
+          "source_columns": [
+            "owner_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "vehicles_verified_by_fkey",
+          "source_table": "public.vehicles",
+          "source_columns": [
+            "verified_by"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "document_verifications_user_id_fkey",
+          "source_table": "public.document_verifications",
+          "source_columns": [
+            "user_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "document_verifications_reviewed_by_fkey",
+          "source_table": "public.document_verifications",
+          "source_columns": [
+            "reviewed_by"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trips_driver_id_fkey",
+          "source_table": "public.trips",
+          "source_columns": [
+            "driver_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trips_accepted_passenger_id_fkey",
+          "source_table": "public.trips",
+          "source_columns": [
+            "accepted_passenger_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trips_cancelled_by_fkey",
+          "source_table": "public.trips",
+          "source_columns": [
+            "cancelled_by"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trip_requests_passenger_id_fkey",
+          "source_table": "public.trip_requests",
+          "source_columns": [
+            "passenger_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trip_requests_responded_by_fkey",
+          "source_table": "public.trip_requests",
+          "source_columns": [
+            "responded_by"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "cancellations_cancelled_by_fkey",
+          "source_table": "public.cancellations",
+          "source_columns": [
+            "cancelled_by"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "ratings_from_user_id_fkey",
+          "source_table": "public.ratings",
+          "source_columns": [
+            "from_user_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "ratings_to_user_id_fkey",
+          "source_table": "public.ratings",
+          "source_columns": [
+            "to_user_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "return_trip_requests_passenger_id_fkey",
+          "source_table": "public.return_trip_requests",
+          "source_columns": [
+            "passenger_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "contact_logs_requester_id_fkey",
+          "source_table": "public.contact_logs",
+          "source_columns": [
+            "requester_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "contact_logs_target_user_id_fkey",
+          "source_table": "public.contact_logs",
+          "source_columns": [
+            "target_user_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "notifications_user_id_fkey",
+          "source_table": "public.notifications",
+          "source_columns": [
+            "user_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trip_reports_reporter_id_fkey",
+          "source_table": "public.trip_reports",
+          "source_columns": [
+            "reporter_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trip_reports_reported_user_id_fkey",
+          "source_table": "public.trip_reports",
+          "source_columns": [
+            "reported_user_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trip_reports_reviewed_by_fkey",
+          "source_table": "public.trip_reports",
+          "source_columns": [
+            "reviewed_by"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "admin_actions_admin_id_fkey",
+          "source_table": "public.admin_actions",
+          "source_columns": [
+            "admin_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "messages_sender_id_fkey",
+          "source_table": "public.messages",
+          "source_columns": [
+            "sender_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.verified_student_records",
+      "rls_enabled": true,
+      "rows": 0,
+      "comment": "Kho dữ liệu sinh viên dùng để đối chiếu xác minh thẻ KTX.",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "full_name",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "date_of_birth",
+          "data_type": "date",
+          "format": "date",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "university",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "student_id",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "dorm_area",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "dorm_building",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "is_active",
+          "data_type": "boolean",
+          "format": "bool",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "true"
+        },
+        {
+          "name": "imported_by",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "verified_student_records_imported_by_fkey",
+          "source_table": "public.verified_student_records",
+          "source_columns": [
+            "imported_by"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.locations",
+      "rls_enabled": true,
+      "rows": 0,
+      "comment": "Danh sách điểm KTX và trường học được định nghĩa sẵn.",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "name",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "address",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "latitude",
+          "data_type": "double precision",
+          "format": "float8",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "longitude",
+          "data_type": "double precision",
+          "format": "float8",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "area_code",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "is_predefined",
+          "data_type": "boolean",
+          "format": "bool",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "true"
+        },
+        {
+          "name": "is_active",
+          "data_type": "boolean",
+          "format": "bool",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "true"
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "institution_type",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ],
+          "check": "institution_type = ANY (ARRAY['university'::text, 'university_school'::text, 'university_branch'::text, 'college'::text, 'academy'::text, 'representative_office'::text, 'dormitory'::text, 'other'::text])"
+        },
+        {
+          "name": "campus_name",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "source_url",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "verification_status",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ],
+          "default_value": "'pending'::text",
+          "check": "verification_status = ANY (ARRAY['pending'::text, 'needs_review'::text, 'verified'::text, 'rejected'::text])"
+        },
+        {
+          "name": "verified_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "routes_start_location_id_fkey",
+          "source_table": "public.routes",
+          "source_columns": [
+            "start_location_id"
+          ],
+          "target_table": "public.locations",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "routes_destination_location_id_fkey",
+          "source_table": "public.routes",
+          "source_columns": [
+            "destination_location_id"
+          ],
+          "target_table": "public.locations",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trips_pickup_location_id_fkey",
+          "source_table": "public.trips",
+          "source_columns": [
+            "pickup_location_id"
+          ],
+          "target_table": "public.locations",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.routes",
+      "rls_enabled": true,
+      "rows": 0,
+      "comment": "Tuyến đường KTX đến trường, dùng phương tiện xe máy.",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "start_location_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "destination_location_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "travel_mode",
+          "data_type": "USER-DEFINED",
+          "format": "travel_mode",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "'motorcycle'::travel_mode",
+          "enums": [
+            "motorcycle"
+          ]
+        },
+        {
+          "name": "distance_meters",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "updatable"
+          ],
+          "check": "distance_meters > 0"
+        },
+        {
+          "name": "duration_seconds",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "updatable"
+          ],
+          "check": "duration_seconds > 0"
+        },
+        {
+          "name": "provider",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "provider_route_id",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "route_geometry",
+          "data_type": "jsonb",
+          "format": "jsonb",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "status",
+          "data_type": "USER-DEFINED",
+          "format": "route_status",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "'active'::route_status",
+          "enums": [
+            "active",
+            "inactive"
+          ]
+        },
+        {
+          "name": "calculated_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "route_code",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "trips_route_id_fkey",
+          "source_table": "public.trips",
+          "source_columns": [
+            "route_id"
+          ],
+          "target_table": "public.routes",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "route_prices_route_id_fkey",
+          "source_table": "public.route_prices",
+          "source_columns": [
+            "route_id"
+          ],
+          "target_table": "public.routes",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "routes_start_location_id_fkey",
+          "source_table": "public.routes",
+          "source_columns": [
+            "start_location_id"
+          ],
+          "target_table": "public.locations",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "routes_destination_location_id_fkey",
+          "source_table": "public.routes",
+          "source_columns": [
+            "destination_location_id"
+          ],
+          "target_table": "public.locations",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.pricing_rules",
+      "rls_enabled": true,
+      "rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "name",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "base_fare",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "0",
+          "check": "base_fare >= 0"
+        },
+        {
+          "name": "price_per_km",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "0",
+          "check": "price_per_km >= 0"
+        },
+        {
+          "name": "minimum_fare",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "0",
+          "check": "minimum_fare >= 0"
+        },
+        {
+          "name": "maximum_fare",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "rounding_unit",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "1000",
+          "check": "rounding_unit > 0"
+        },
+        {
+          "name": "effective_from",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "effective_to",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "is_active",
+          "data_type": "boolean",
+          "format": "bool",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "true"
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "code",
+          "data_type": "character varying",
+          "format": "varchar",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "route_prices_pricing_rule_id_fkey",
+          "source_table": "public.route_prices",
+          "source_columns": [
+            "pricing_rule_id"
+          ],
+          "target_table": "public.pricing_rules",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.route_prices",
+      "rls_enabled": true,
+      "rows": 0,
+      "comment": "Giá cố định được tính trước cho từng tuyến đường.",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "route_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "pricing_rule_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "suggested_price",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "updatable"
+          ],
+          "check": "suggested_price >= 0"
+        },
+        {
+          "name": "currency",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "'VND'::text"
+        },
+        {
+          "name": "is_active",
+          "data_type": "boolean",
+          "format": "bool",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "true"
+        },
+        {
+          "name": "calculated_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "route_prices_pricing_rule_id_fkey",
+          "source_table": "public.route_prices",
+          "source_columns": [
+            "pricing_rule_id"
+          ],
+          "target_table": "public.pricing_rules",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "route_prices_route_id_fkey",
+          "source_table": "public.route_prices",
+          "source_columns": [
+            "route_id"
+          ],
+          "target_table": "public.routes",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.vehicles",
+      "rls_enabled": true,
+      "rows": 0,
+      "comment": "Một người dùng có thể sở hữu nhiều phương tiện.",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "owner_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "vehicle_type",
+          "data_type": "USER-DEFINED",
+          "format": "vehicle_type",
+          "options": [
+            "updatable"
+          ],
+          "enums": [
+            "motorbike",
+            "electric_motorbike",
+            "other"
+          ]
+        },
+        {
+          "name": "brand",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "model",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "license_plate",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "color",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "registration_document_url",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "verification_status",
+          "data_type": "USER-DEFINED",
+          "format": "verification_status",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "'unverified'::verification_status",
+          "enums": [
+            "unverified",
+            "pending",
+            "verified",
+            "rejected",
+            "expired"
+          ]
+        },
+        {
+          "name": "verification_note",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "verified_by",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "verified_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "is_active",
+          "data_type": "boolean",
+          "format": "bool",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "true"
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "vehicles_owner_id_fkey",
+          "source_table": "public.vehicles",
+          "source_columns": [
+            "owner_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "vehicles_verified_by_fkey",
+          "source_table": "public.vehicles",
+          "source_columns": [
+            "verified_by"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trips_vehicle_id_fkey",
+          "source_table": "public.trips",
+          "source_columns": [
+            "vehicle_id"
+          ],
+          "target_table": "public.vehicles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "document_verifications_vehicle_id_fkey",
+          "source_table": "public.document_verifications",
+          "source_columns": [
+            "vehicle_id"
+          ],
+          "target_table": "public.vehicles",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.document_verifications",
+      "rls_enabled": true,
+      "rows": 0,
+      "comment": "Lưu hồ sơ OCR và kết quả xác minh giấy tờ.",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "user_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "vehicle_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "document_type",
+          "data_type": "USER-DEFINED",
+          "format": "document_type",
+          "options": [
+            "updatable"
+          ],
+          "enums": [
+            "dorm_card",
+            "vehicle_registration"
+          ]
+        },
+        {
+          "name": "document_url",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "ocr_data",
+          "data_type": "jsonb",
+          "format": "jsonb",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "extracted_full_name",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "extracted_date_of_birth",
+          "data_type": "date",
+          "format": "date",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "extracted_student_id",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "extracted_university",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "extracted_license_plate",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "extracted_vehicle_type",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "extracted_vehicle_color",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "matching_result",
+          "data_type": "jsonb",
+          "format": "jsonb",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "status",
+          "data_type": "USER-DEFINED",
+          "format": "verification_status",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "'pending'::verification_status",
+          "enums": [
+            "unverified",
+            "pending",
+            "verified",
+            "rejected",
+            "expired"
+          ]
+        },
+        {
+          "name": "rejection_reason",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "reviewed_by",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "reviewed_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "document_verifications_vehicle_id_fkey",
+          "source_table": "public.document_verifications",
+          "source_columns": [
+            "vehicle_id"
+          ],
+          "target_table": "public.vehicles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "document_verifications_user_id_fkey",
+          "source_table": "public.document_verifications",
+          "source_columns": [
+            "user_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "document_verifications_reviewed_by_fkey",
+          "source_table": "public.document_verifications",
+          "source_columns": [
+            "reviewed_by"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.trips",
+      "rls_enabled": true,
+      "rows": 0,
+      "comment": "Chuyến đi một chiều KTX đến trường. Mỗi chuyến tối đa một hành khách.",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "driver_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "vehicle_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "route_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "pickup_location_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "check": "pickup_location_id IS NOT NULL"
+        },
+        {
+          "name": "trip_date",
+          "data_type": "date",
+          "format": "date",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "departure_time",
+          "data_type": "time without time zone",
+          "format": "time",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "class_start_time",
+          "data_type": "time without time zone",
+          "format": "time",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "class_end_time",
+          "data_type": "time without time zone",
+          "format": "time",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "distance_meters_snapshot",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "updatable"
+          ],
+          "check": "distance_meters_snapshot > 0"
+        },
+        {
+          "name": "duration_seconds_snapshot",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "updatable"
+          ],
+          "check": "duration_seconds_snapshot > 0"
+        },
+        {
+          "name": "price_snapshot",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "updatable"
+          ],
+          "check": "price_snapshot >= 0"
+        },
+        {
+          "name": "currency",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "'VND'::text"
+        },
+        {
+          "name": "note",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "status",
+          "data_type": "USER-DEFINED",
+          "format": "trip_status",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "'open'::trip_status",
+          "enums": [
+            "open",
+            "full",
+            "expired",
+            "in_progress",
+            "completed",
+            "cancelled"
+          ]
+        },
+        {
+          "name": "accepted_passenger_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "accepted_request_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "cancelled_by",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "cancelled_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "cancellation_reason",
+          "data_type": "USER-DEFINED",
+          "format": "cancellation_reason",
+          "options": [
+            "nullable",
+            "updatable"
+          ],
+          "enums": [
+            "no_passenger",
+            "driver_cancelled",
+            "passenger_cancelled",
+            "schedule_changed",
+            "vehicle_problem",
+            "weather",
+            "other"
+          ]
+        },
+        {
+          "name": "cancellation_note",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "expired_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "started_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "completed_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "date",
+          "data_type": "date",
+          "format": "date",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "pickup_time",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "pickup_area",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "pickup_building",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "pickup_point",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "destination_university",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "destination_campus",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "destination_building",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "distance_km",
+          "data_type": "numeric",
+          "format": "numeric",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "suggested_price",
+          "data_type": "numeric",
+          "format": "numeric",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "available_seats",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "1"
+        },
+        {
+          "name": "payment_method",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ],
+          "default_value": "'CASH'::text"
+        },
+        {
+          "name": "notes",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "trips_driver_id_fkey",
+          "source_table": "public.trips",
+          "source_columns": [
+            "driver_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "messages_trip_id_fkey",
+          "source_table": "public.messages",
+          "source_columns": [
+            "trip_id"
+          ],
+          "target_table": "public.trips",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trips_accepted_request_id_fkey",
+          "source_table": "public.trips",
+          "source_columns": [
+            "accepted_request_id"
+          ],
+          "target_table": "public.trip_requests",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trip_reports_trip_id_fkey",
+          "source_table": "public.trip_reports",
+          "source_columns": [
+            "trip_id"
+          ],
+          "target_table": "public.trips",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "notifications_related_trip_id_fkey",
+          "source_table": "public.notifications",
+          "source_columns": [
+            "related_trip_id"
+          ],
+          "target_table": "public.trips",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "contact_logs_trip_id_fkey",
+          "source_table": "public.contact_logs",
+          "source_columns": [
+            "trip_id"
+          ],
+          "target_table": "public.trips",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "return_trip_requests_original_trip_id_fkey",
+          "source_table": "public.return_trip_requests",
+          "source_columns": [
+            "original_trip_id"
+          ],
+          "target_table": "public.trips",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "ratings_trip_id_fkey",
+          "source_table": "public.ratings",
+          "source_columns": [
+            "trip_id"
+          ],
+          "target_table": "public.trips",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "cancellations_trip_id_fkey",
+          "source_table": "public.cancellations",
+          "source_columns": [
+            "trip_id"
+          ],
+          "target_table": "public.trips",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trip_requests_trip_id_fkey",
+          "source_table": "public.trip_requests",
+          "source_columns": [
+            "trip_id"
+          ],
+          "target_table": "public.trips",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trips_cancelled_by_fkey",
+          "source_table": "public.trips",
+          "source_columns": [
+            "cancelled_by"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trips_accepted_passenger_id_fkey",
+          "source_table": "public.trips",
+          "source_columns": [
+            "accepted_passenger_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trips_pickup_location_id_fkey",
+          "source_table": "public.trips",
+          "source_columns": [
+            "pickup_location_id"
+          ],
+          "target_table": "public.locations",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trips_route_id_fkey",
+          "source_table": "public.trips",
+          "source_columns": [
+            "route_id"
+          ],
+          "target_table": "public.routes",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trips_vehicle_id_fkey",
+          "source_table": "public.trips",
+          "source_columns": [
+            "vehicle_id"
+          ],
+          "target_table": "public.vehicles",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.trip_requests",
+      "rls_enabled": true,
+      "rows": 0,
+      "comment": "Các yêu cầu tham gia chuyến đi của hành khách.",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "trip_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "passenger_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "check": "passenger_id IS NOT NULL"
+        },
+        {
+          "name": "message",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "status",
+          "data_type": "USER-DEFINED",
+          "format": "trip_request_status",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "'pending'::trip_request_status",
+          "enums": [
+            "pending",
+            "accepted",
+            "rejected",
+            "cancelled",
+            "expired"
+          ]
+        },
+        {
+          "name": "responded_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "responded_by",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "cancellations_trip_request_id_fkey",
+          "source_table": "public.cancellations",
+          "source_columns": [
+            "trip_request_id"
+          ],
+          "target_table": "public.trip_requests",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trips_accepted_request_id_fkey",
+          "source_table": "public.trips",
+          "source_columns": [
+            "accepted_request_id"
+          ],
+          "target_table": "public.trip_requests",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "notifications_related_request_id_fkey",
+          "source_table": "public.notifications",
+          "source_columns": [
+            "related_request_id"
+          ],
+          "target_table": "public.trip_requests",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trip_requests_responded_by_fkey",
+          "source_table": "public.trip_requests",
+          "source_columns": [
+            "responded_by"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trip_requests_passenger_id_fkey",
+          "source_table": "public.trip_requests",
+          "source_columns": [
+            "passenger_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trip_requests_trip_id_fkey",
+          "source_table": "public.trip_requests",
+          "source_columns": [
+            "trip_id"
+          ],
+          "target_table": "public.trips",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.cancellations",
+      "rls_enabled": true,
+      "rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "trip_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "trip_request_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "cancelled_by",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "reason",
+          "data_type": "USER-DEFINED",
+          "format": "cancellation_reason",
+          "options": [
+            "updatable"
+          ],
+          "enums": [
+            "no_passenger",
+            "driver_cancelled",
+            "passenger_cancelled",
+            "schedule_changed",
+            "vehicle_problem",
+            "weather",
+            "other"
+          ]
+        },
+        {
+          "name": "note",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "cancellations_trip_id_fkey",
+          "source_table": "public.cancellations",
+          "source_columns": [
+            "trip_id"
+          ],
+          "target_table": "public.trips",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "cancellations_trip_request_id_fkey",
+          "source_table": "public.cancellations",
+          "source_columns": [
+            "trip_request_id"
+          ],
+          "target_table": "public.trip_requests",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "cancellations_cancelled_by_fkey",
+          "source_table": "public.cancellations",
+          "source_columns": [
+            "cancelled_by"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.ratings",
+      "rls_enabled": true,
+      "rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "trip_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "from_user_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "to_user_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "score",
+          "data_type": "integer",
+          "format": "int4",
+          "options": [
+            "updatable"
+          ],
+          "check": "score >= 1 AND score <= 5"
+        },
+        {
+          "name": "comment",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "available_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "ratings_to_user_id_fkey",
+          "source_table": "public.ratings",
+          "source_columns": [
+            "to_user_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "ratings_trip_id_fkey",
+          "source_table": "public.ratings",
+          "source_columns": [
+            "trip_id"
+          ],
+          "target_table": "public.trips",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "ratings_from_user_id_fkey",
+          "source_table": "public.ratings",
+          "source_columns": [
+            "from_user_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.return_trip_requests",
+      "rls_enabled": true,
+      "rows": 0,
+      "comment": "Yêu cầu chuyến về được gửi qua Messenger sau chuyến đi chính.",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "original_trip_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "passenger_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "driver_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "status",
+          "data_type": "USER-DEFINED",
+          "format": "return_request_status",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "'pending'::return_request_status",
+          "enums": [
+            "pending",
+            "accepted",
+            "rejected",
+            "cancelled",
+            "expired"
+          ]
+        },
+        {
+          "name": "requested_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "responded_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "response_note",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "messenger_message_id",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        },
+        {
+          "name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "return_trip_requests_driver_id_fkey",
+          "source_table": "public.return_trip_requests",
+          "source_columns": [
+            "driver_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "return_trip_requests_passenger_id_fkey",
+          "source_table": "public.return_trip_requests",
+          "source_columns": [
+            "passenger_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "return_trip_requests_original_trip_id_fkey",
+          "source_table": "public.return_trip_requests",
+          "source_columns": [
+            "original_trip_id"
+          ],
+          "target_table": "public.trips",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.contact_logs",
+      "rls_enabled": true,
+      "rows": 0,
+      "comment": "Lưu lịch sử khi người dùng yêu cầu chia sẻ số điện thoại.",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "trip_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "requester_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "target_user_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "contact_type",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "'phone'::text"
+        },
+        {
+          "name": "messenger_message_id",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "contact_logs_trip_id_fkey",
+          "source_table": "public.contact_logs",
+          "source_columns": [
+            "trip_id"
+          ],
+          "target_table": "public.trips",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "contact_logs_target_user_id_fkey",
+          "source_table": "public.contact_logs",
+          "source_columns": [
+            "target_user_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "contact_logs_requester_id_fkey",
+          "source_table": "public.contact_logs",
+          "source_columns": [
+            "requester_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.notifications",
+      "rls_enabled": true,
+      "rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "user_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "type",
+          "data_type": "USER-DEFINED",
+          "format": "notification_type",
+          "options": [
+            "updatable"
+          ],
+          "enums": [
+            "trip_created",
+            "trip_request_received",
+            "trip_request_accepted",
+            "trip_request_rejected",
+            "trip_cancelled",
+            "trip_expired",
+            "trip_starting",
+            "late_reminder",
+            "return_trip_request",
+            "return_trip_accepted",
+            "return_trip_rejected",
+            "rating_available",
+            "verification_result",
+            "phone_shared",
+            "system"
+          ]
+        },
+        {
+          "name": "title",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "content",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "related_trip_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "related_request_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "is_read",
+          "data_type": "boolean",
+          "format": "bool",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "false"
+        },
+        {
+          "name": "sent_to_messenger",
+          "data_type": "boolean",
+          "format": "bool",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "false"
+        },
+        {
+          "name": "messenger_message_id",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "notifications_related_request_id_fkey",
+          "source_table": "public.notifications",
+          "source_columns": [
+            "related_request_id"
+          ],
+          "target_table": "public.trip_requests",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "notifications_related_trip_id_fkey",
+          "source_table": "public.notifications",
+          "source_columns": [
+            "related_trip_id"
+          ],
+          "target_table": "public.trips",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "notifications_user_id_fkey",
+          "source_table": "public.notifications",
+          "source_columns": [
+            "user_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.trip_reports",
+      "rls_enabled": true,
+      "rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "trip_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "reporter_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "reported_user_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "reason",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "description",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "status",
+          "data_type": "USER-DEFINED",
+          "format": "report_status",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "'pending'::report_status",
+          "enums": [
+            "pending",
+            "reviewing",
+            "resolved",
+            "rejected"
+          ]
+        },
+        {
+          "name": "reviewed_by",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "reviewed_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "resolution_note",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "trip_reports_reviewed_by_fkey",
+          "source_table": "public.trip_reports",
+          "source_columns": [
+            "reviewed_by"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trip_reports_reporter_id_fkey",
+          "source_table": "public.trip_reports",
+          "source_columns": [
+            "reporter_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trip_reports_trip_id_fkey",
+          "source_table": "public.trip_reports",
+          "source_columns": [
+            "trip_id"
+          ],
+          "target_table": "public.trips",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "trip_reports_reported_user_id_fkey",
+          "source_table": "public.trip_reports",
+          "source_columns": [
+            "reported_user_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.admin_actions",
+      "rls_enabled": true,
+      "rows": 0,
+      "comment": "Lịch sử thao tác của quản trị viên.",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "admin_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "action_type",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ]
+        },
+        {
+          "name": "target_table",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "target_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "old_data",
+          "data_type": "jsonb",
+          "format": "jsonb",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "new_data",
+          "data_type": "jsonb",
+          "format": "jsonb",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "note",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "nullable",
+            "updatable"
+          ]
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "admin_actions_admin_id_fkey",
+          "source_table": "public.admin_actions",
+          "source_columns": [
+            "admin_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.messages",
+      "rls_enabled": true,
+      "rows": 0,
+      "comment": "Luu tru tin nhan chat noi bo giua tai xe va hanh khach trong chuyen di",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "gen_random_uuid()",
+          "comment": "Khoa chinh cua tin nhan (UUID)"
+        },
+        {
+          "name": "trip_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "comment": "ID chuyen di lien ket (FK -> trips.id)"
+        },
+        {
+          "name": "sender_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": [
+            "updatable"
+          ],
+          "comment": "ID nguoi gui tin nhan (FK -> profiles.id)"
+        },
+        {
+          "name": "content",
+          "data_type": "text",
+          "format": "text",
+          "options": [
+            "updatable"
+          ],
+          "check": "TRIM(BOTH FROM content) <> ''::text",
+          "comment": "Noi dung tin nhan (text, khong rong)"
+        },
+        {
+          "name": "created_at",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": [
+            "updatable"
+          ],
+          "default_value": "now()",
+          "comment": "Thoi diem tao tin nhan"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_key_constraints": [
+        {
+          "name": "messages_sender_id_fkey",
+          "source_table": "public.messages",
+          "source_columns": [
+            "sender_id"
+          ],
+          "target_table": "public.profiles",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "messages_trip_id_fkey",
+          "source_table": "public.messages",
+          "source_columns": [
+            "trip_id"
+          ],
+          "target_table": "public.trips",
+          "target_columns": [
+            "id"
+          ]
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "proname": "accept_trip_request",
+      "arguments": "p_request_id uuid",
+      "definition": "CREATE OR REPLACE FUNCTION public.accept_trip_request(p_request_id uuid)\n RETURNS trip_requests\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\r\ndeclare\r\n    v_request public.trip_requests;\r\n    v_trip public.trips;\r\nbegin\r\n    select *\r\n    into v_request\r\n    from public.trip_requests\r\n    where id = p_request_id\r\n    for update;\r\n\r\n    if not found then\r\n        raise exception 'Trip request not found';\r\n    end if;\r\n\r\n    select *\r\n    into v_trip\r\n    from public.trips\r\n    where id = v_request.trip_id\r\n    for update;\r\n\r\n    if not found then\r\n        raise exception 'Trip not found';\r\n    end if;\r\n\r\n    if v_trip.driver_id <> auth.uid() then\r\n        raise exception 'Only the driver can accept this request';\r\n    end if;\r\n\r\n    if v_trip.status <> 'open' then\r\n        raise exception 'Trip is not open';\r\n    end if;\r\n\r\n    if v_request.status <> 'pending' then\r\n        raise exception 'Request is not pending';\r\n    end if;\r\n\r\n    if v_request.passenger_id = v_trip.driver_id then\r\n        raise exception 'Driver cannot be passenger';\r\n    end if;\r\n\r\n    update public.trip_requests\r\n    set\r\n        status = 'rejected',\r\n        responded_at = now(),\r\n        responded_by = auth.uid(),\r\n        updated_at = now()\r\n    where trip_id = v_trip.id\r\n      and status = 'pending'\r\n      and id <> p_request_id;\r\n\r\n    update public.trip_requests\r\n    set\r\n        status = 'accepted',\r\n        responded_at = now(),\r\n        responded_by = auth.uid(),\r\n        updated_at = now()\r\n    where id = p_request_id;\r\n\r\n    update public.trips\r\n    set\r\n        status = 'full',\r\n        accepted_passenger_id = v_request.passenger_id,\r\n        accepted_request_id = p_request_id,\r\n        updated_at = now()\r\n    where id = v_trip.id;\r\n\r\n    insert into public.notifications (\r\n        user_id,\r\n        type,\r\n        title,\r\n        content,\r\n        related_trip_id,\r\n        related_request_id\r\n    )\r\n    values (\r\n        v_request.passenger_id,\r\n        'trip_request_accepted',\r\n        'Yêu cầu chuyến đi được chấp nhận',\r\n        'Tài xế đã chấp nhận yêu cầu tham gia chuyến đi của bạn.',\r\n        v_trip.id,\r\n        p_request_id\r\n    );\r\n\r\n    return (\r\n        select *\r\n        from public.trip_requests\r\n        where id = p_request_id\r\n    );\r\nend;\r\n$function$\n",
+      "grants": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "proname": "can_rate_trip",
+      "arguments": "p_trip_id uuid",
+      "definition": "CREATE OR REPLACE FUNCTION public.can_rate_trip(p_trip_id uuid)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\r\n    select exists (\r\n        select 1\r\n        from public.trips t\r\n        where t.id = p_trip_id\r\n          and t.status in ('full', 'in_progress', 'completed')\r\n          and t.accepted_passenger_id = auth.uid()\r\n          and now() >= (\r\n              t.trip_date + t.class_start_time\r\n          )\r\n    );\r\n$function$\n",
+      "grants": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "proname": "cancel_trip",
+      "arguments": "p_trip_id uuid, p_reason cancellation_reason, p_note text",
+      "definition": "CREATE OR REPLACE FUNCTION public.cancel_trip(p_trip_id uuid, p_reason cancellation_reason, p_note text DEFAULT NULL::text)\n RETURNS trips\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\r\ndeclare\r\n    v_trip public.trips;\r\nbegin\r\n    select *\r\n    into v_trip\r\n    from public.trips\r\n    where id = p_trip_id\r\n    for update;\r\n\r\n    if not found then\r\n        raise exception 'Trip not found';\r\n    end if;\r\n\r\n    if v_trip.driver_id <> auth.uid()\r\n       and not public.is_admin() then\r\n        raise exception 'You cannot cancel this trip';\r\n    end if;\r\n\r\n    if v_trip.status in ('completed', 'cancelled', 'expired') then\r\n        raise exception 'Trip cannot be cancelled';\r\n    end if;\r\n\r\n    update public.trips\r\n    set\r\n        status = 'cancelled',\r\n        cancelled_by = auth.uid(),\r\n        cancelled_at = now(),\r\n        cancellation_reason = p_reason,\r\n        cancellation_note = p_note,\r\n        updated_at = now()\r\n    where id = p_trip_id;\r\n\r\n    insert into public.cancellations (\r\n        trip_id,\r\n        cancelled_by,\r\n        reason,\r\n        note\r\n    )\r\n    values (\r\n        p_trip_id,\r\n        auth.uid(),\r\n        p_reason,\r\n        p_note\r\n    );\r\n\r\n    update public.trip_requests\r\n    set\r\n        status = 'cancelled',\r\n        updated_at = now()\r\n    where trip_id = p_trip_id\r\n      and status in ('pending', 'accepted');\r\n\r\n    if v_trip.accepted_passenger_id is not null then\r\n        insert into public.notifications (\r\n            user_id,\r\n            type,\r\n            title,\r\n            content,\r\n            related_trip_id\r\n        )\r\n        values (\r\n            v_trip.accepted_passenger_id,\r\n            'trip_cancelled',\r\n            'Chuyến đi đã bị hủy',\r\n            'Chuyến đi bạn đã tham gia đã bị hủy.',\r\n            p_trip_id\r\n        );\r\n    end if;\r\n\r\n    return (\r\n        select *\r\n        from public.trips\r\n        where id = p_trip_id\r\n    );\r\nend;\r\n$function$\n",
+      "grants": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "proname": "expire_unfilled_trips",
+      "arguments": "",
+      "definition": "CREATE OR REPLACE FUNCTION public.expire_unfilled_trips()\n RETURNS integer\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\r\ndeclare\r\n    v_count integer;\r\nbegin\r\n    update public.trips\r\n    set\r\n        status = 'expired',\r\n        expired_at = now(),\r\n        updated_at = now()\r\n    where status = 'open'\r\n      and trip_date <= current_date\r\n      and accepted_passenger_id is null;\r\n\r\n    get diagnostics v_count = row_count;\r\n\r\n    insert into public.notifications (\r\n        user_id,\r\n        type,\r\n        title,\r\n        content,\r\n        related_trip_id\r\n    )\r\n    select\r\n        driver_id,\r\n        'trip_expired',\r\n        'Chuyến đi đã hết hạn',\r\n        'Chuyến đi không có hành khách và đã được hệ thống đóng.',\r\n        id\r\n    from public.trips\r\n    where status = 'expired'\r\n      and expired_at >= now() - interval '1 minute';\r\n\r\n    return v_count;\r\nend;\r\n$function$\n",
+      "grants": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "proname": "handle_new_user",
+      "arguments": "",
+      "definition": "CREATE OR REPLACE FUNCTION public.handle_new_user()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\r\nbegin\r\n    insert into public.profiles (\r\n        id,\r\n        full_name,\r\n        email,\r\n        account_status\r\n    )\r\n    values (\r\n        new.id,\r\n        coalesce(new.raw_user_meta_data ->> 'full_name', ''),\r\n        new.email,\r\n        'pending'\r\n    )\r\n    on conflict (id) do nothing;\r\n\r\n    return new;\r\nend;\r\n$function$\n",
+      "grants": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "proname": "is_admin",
+      "arguments": "",
+      "definition": "CREATE OR REPLACE FUNCTION public.is_admin()\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\r\n    select exists (\r\n        select 1\r\n        from public.profiles\r\n        where id = auth.uid()\r\n          and role = 'admin'\r\n          and account_status = 'active'\r\n    );\r\n$function$\n",
+      "grants": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "proname": "is_verified_user",
+      "arguments": "",
+      "definition": "CREATE OR REPLACE FUNCTION public.is_verified_user()\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\r\n    select exists (\r\n        select 1\r\n        from public.profiles\r\n        where id = auth.uid()\r\n          and account_status = 'active'\r\n          and verification_status = 'verified'\r\n    );\r\n$function$\n",
+      "grants": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "proname": "set_updated_at",
+      "arguments": "",
+      "definition": "CREATE OR REPLACE FUNCTION public.set_updated_at()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\r\nbegin\r\n    new.updated_at = now();\r\n    return new;\r\nend;\r\n$function$\n",
+      "grants": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "proname": "update_rating_statistics",
+      "arguments": "",
+      "definition": "CREATE OR REPLACE FUNCTION public.update_rating_statistics()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\r\nbegin\r\n    update public.profiles\r\n    set\r\n        average_rating = (\r\n            select round(avg(score)::numeric, 2)\r\n            from public.ratings\r\n            where to_user_id = new.to_user_id\r\n        ),\r\n        rating_count = (\r\n            select count(*)\r\n            from public.ratings\r\n            where to_user_id = new.to_user_id\r\n        ),\r\n        updated_at = now()\r\n    where id = new.to_user_id;\r\n\r\n    return new;\r\nend;\r\n$function$\n",
+      "grants": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "proname": "update_updated_at_column",
+      "arguments": "",
+      "definition": "CREATE OR REPLACE FUNCTION public.update_updated_at_column()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\r\nbegin\r\n  new.updated_at = now();\r\n  return new;\r\nend;\r\n$function$\n",
+      "grants": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+    }
+  ],
+  "policies": [
+    {
+      "tablename": "admin_actions",
+      "policyname": "admin_actions_admin_only",
+      "roles": "{authenticated}",
+      "cmd": "ALL",
+      "qual": "is_admin()",
+      "with_check": "is_admin()"
+    },
+    {
+      "tablename": "cancellations",
+      "policyname": "cancellations_insert_own",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(cancelled_by = auth.uid())"
+    },
+    {
+      "tablename": "cancellations",
+      "policyname": "cancellations_select_related",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((cancelled_by = auth.uid()) OR (EXISTS ( SELECT 1\n   FROM trips t\n  WHERE ((t.id = cancellations.trip_id) AND ((t.driver_id = auth.uid()) OR (t.accepted_passenger_id = auth.uid()))))) OR is_admin())",
+      "with_check": null
+    },
+    {
+      "tablename": "contact_logs",
+      "policyname": "contact_logs_insert_requester",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(requester_id = auth.uid())"
+    },
+    {
+      "tablename": "contact_logs",
+      "policyname": "contact_logs_select_related",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((requester_id = auth.uid()) OR (target_user_id = auth.uid()) OR is_admin())",
+      "with_check": null
+    },
+    {
+      "tablename": "document_verifications",
+      "policyname": "documents_insert_own",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(user_id = auth.uid())"
+    },
+    {
+      "tablename": "document_verifications",
+      "policyname": "documents_select_owner_or_admin",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((user_id = auth.uid()) OR is_admin())",
+      "with_check": null
+    },
+    {
+      "tablename": "document_verifications",
+      "policyname": "documents_update_admin",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "is_admin()",
+      "with_check": "is_admin()"
+    },
+    {
+      "tablename": "locations",
+      "policyname": "Allow public read access on locations",
+      "roles": "{public}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "tablename": "locations",
+      "policyname": "locations_admin_all",
+      "roles": "{authenticated}",
+      "cmd": "ALL",
+      "qual": "is_admin()",
+      "with_check": "is_admin()"
+    },
+    {
+      "tablename": "locations",
+      "policyname": "locations_select_active",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((is_active = true) OR is_admin())",
+      "with_check": null
+    },
+    {
+      "tablename": "messages",
+      "policyname": "messages_insert_policy",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((sender_id = auth.uid()) AND ((EXISTS ( SELECT 1\n   FROM trips t\n  WHERE ((t.id = messages.trip_id) AND ((t.driver_id = auth.uid()) OR (t.accepted_passenger_id = auth.uid()))))) OR (EXISTS ( SELECT 1\n   FROM trip_requests r\n  WHERE ((r.trip_id = messages.trip_id) AND (r.passenger_id = auth.uid()) AND (upper((r.status)::text) = 'ACCEPTED'::text)))) OR (EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = auth.uid()) AND (upper((p.role)::text) = 'ADMIN'::text))))))"
+    },
+    {
+      "tablename": "messages",
+      "policyname": "messages_select_policy",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((EXISTS ( SELECT 1\n   FROM trips t\n  WHERE ((t.id = messages.trip_id) AND ((t.driver_id = auth.uid()) OR (t.accepted_passenger_id = auth.uid()))))) OR (EXISTS ( SELECT 1\n   FROM trip_requests r\n  WHERE ((r.trip_id = messages.trip_id) AND (r.passenger_id = auth.uid()) AND (upper((r.status)::text) = 'ACCEPTED'::text)))) OR (EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = auth.uid()) AND (upper((p.role)::text) = 'ADMIN'::text)))))",
+      "with_check": null
+    },
+    {
+      "tablename": "notifications",
+      "policyname": "notifications_admin_insert",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "is_admin()"
+    },
+    {
+      "tablename": "notifications",
+      "policyname": "notifications_select_own",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((user_id = auth.uid()) OR is_admin())",
+      "with_check": null
+    },
+    {
+      "tablename": "notifications",
+      "policyname": "notifications_update_own",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(user_id = auth.uid())",
+      "with_check": "(user_id = auth.uid())"
+    },
+    {
+      "tablename": "pricing_rules",
+      "policyname": "pricing_rules_admin_all",
+      "roles": "{authenticated}",
+      "cmd": "ALL",
+      "qual": "is_admin()",
+      "with_check": "is_admin()"
+    },
+    {
+      "tablename": "pricing_rules",
+      "policyname": "pricing_rules_select_active",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((is_active = true) OR is_admin())",
+      "with_check": null
+    },
+    {
+      "tablename": "profiles",
+      "policyname": "profiles_insert_own",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(auth.uid() = id)"
+    },
+    {
+      "tablename": "profiles",
+      "policyname": "profiles_select_authenticated",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((auth.uid() = id) OR (account_status = 'active'::account_status))",
+      "with_check": null
+    },
+    {
+      "tablename": "profiles",
+      "policyname": "profiles_update_own",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(auth.uid() = id)",
+      "with_check": "(auth.uid() = id)"
+    },
+    {
+      "tablename": "ratings",
+      "policyname": "ratings_insert_passenger_only",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((from_user_id = auth.uid()) AND can_rate_trip(trip_id))"
+    },
+    {
+      "tablename": "ratings",
+      "policyname": "ratings_select_authenticated",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "tablename": "return_trip_requests",
+      "policyname": "return_requests_insert_passenger",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(passenger_id = auth.uid())"
+    },
+    {
+      "tablename": "return_trip_requests",
+      "policyname": "return_requests_select_related",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((passenger_id = auth.uid()) OR (driver_id = auth.uid()) OR is_admin())",
+      "with_check": null
+    },
+    {
+      "tablename": "return_trip_requests",
+      "policyname": "return_requests_update_related",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((passenger_id = auth.uid()) OR (driver_id = auth.uid()) OR is_admin())",
+      "with_check": "((passenger_id = auth.uid()) OR (driver_id = auth.uid()) OR is_admin())"
+    },
+    {
+      "tablename": "route_prices",
+      "policyname": "route_prices_admin_all",
+      "roles": "{authenticated}",
+      "cmd": "ALL",
+      "qual": "is_admin()",
+      "with_check": "is_admin()"
+    },
+    {
+      "tablename": "route_prices",
+      "policyname": "route_prices_select_active",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((is_active = true) OR is_admin())",
+      "with_check": null
+    },
+    {
+      "tablename": "routes",
+      "policyname": "routes_admin_all",
+      "roles": "{authenticated}",
+      "cmd": "ALL",
+      "qual": "is_admin()",
+      "with_check": "is_admin()"
+    },
+    {
+      "tablename": "routes",
+      "policyname": "routes_select_active",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((status = 'active'::route_status) OR is_admin())",
+      "with_check": null
+    },
+    {
+      "tablename": "trip_reports",
+      "policyname": "reports_insert_own",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(reporter_id = auth.uid())"
+    },
+    {
+      "tablename": "trip_reports",
+      "policyname": "reports_select_related",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((reporter_id = auth.uid()) OR (reported_user_id = auth.uid()) OR is_admin())",
+      "with_check": null
+    },
+    {
+      "tablename": "trip_reports",
+      "policyname": "reports_update_admin",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "is_admin()",
+      "with_check": "is_admin()"
+    },
+    {
+      "tablename": "trip_requests",
+      "policyname": "trip_requests_insert_passenger",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((passenger_id = auth.uid()) AND is_verified_user())"
+    },
+    {
+      "tablename": "trip_requests",
+      "policyname": "trip_requests_select_related",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((passenger_id = auth.uid()) OR (EXISTS ( SELECT 1\n   FROM trips t\n  WHERE ((t.id = trip_requests.trip_id) AND (t.driver_id = auth.uid())))) OR is_admin())",
+      "with_check": null
+    },
+    {
+      "tablename": "trip_requests",
+      "policyname": "trip_requests_update_related",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((passenger_id = auth.uid()) OR (EXISTS ( SELECT 1\n   FROM trips t\n  WHERE ((t.id = trip_requests.trip_id) AND (t.driver_id = auth.uid())))) OR is_admin())",
+      "with_check": "((passenger_id = auth.uid()) OR (EXISTS ( SELECT 1\n   FROM trips t\n  WHERE ((t.id = trip_requests.trip_id) AND (t.driver_id = auth.uid())))) OR is_admin())"
+    },
+    {
+      "tablename": "trips",
+      "policyname": "trips_delete_driver_or_admin",
+      "roles": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((driver_id = auth.uid()) OR is_admin())",
+      "with_check": null
+    },
+    {
+      "tablename": "trips",
+      "policyname": "trips_insert_verified_driver",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((driver_id = auth.uid()) AND is_verified_user())"
+    },
+    {
+      "tablename": "trips",
+      "policyname": "trips_select_authenticated",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((status <> 'cancelled'::trip_status) OR (driver_id = auth.uid()) OR (accepted_passenger_id = auth.uid()) OR is_admin())",
+      "with_check": null
+    },
+    {
+      "tablename": "trips",
+      "policyname": "trips_update_driver_or_admin",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((driver_id = auth.uid()) OR is_admin())",
+      "with_check": "((driver_id = auth.uid()) OR is_admin())"
+    },
+    {
+      "tablename": "vehicles",
+      "policyname": "vehicles_admin_all",
+      "roles": "{authenticated}",
+      "cmd": "ALL",
+      "qual": "is_admin()",
+      "with_check": "is_admin()"
+    },
+    {
+      "tablename": "vehicles",
+      "policyname": "vehicles_insert_own",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(owner_id = auth.uid())"
+    },
+    {
+      "tablename": "vehicles",
+      "policyname": "vehicles_select_verified_or_owner",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((owner_id = auth.uid()) OR ((verification_status = 'verified'::verification_status) AND (is_active = true)) OR is_admin())",
+      "with_check": null
+    },
+    {
+      "tablename": "vehicles",
+      "policyname": "vehicles_update_own",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((owner_id = auth.uid()) OR is_admin())",
+      "with_check": "((owner_id = auth.uid()) OR is_admin())"
+    },
+    {
+      "tablename": "verified_student_records",
+      "policyname": "verified_student_records_admin_all",
+      "roles": "{authenticated}",
+      "cmd": "ALL",
+      "qual": "is_admin()",
+      "with_check": "is_admin()"
+    }
+  ],
+  "configuration": [
+    {
+      "configuration": {
+        "buckets": [],
+        "publications": [],
+        "profile_states": [
+          {
+            "role": "user",
+            "count": 3,
+            "account_status": "pending",
+            "verification_status": "unverified"
+          }
+        ]
+      }
+    }
+  ]
+}

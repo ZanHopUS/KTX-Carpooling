@@ -1,5 +1,61 @@
 # PROJECT STATE — KTX Carpooling
 
+## Snapshot ưu tiên mới nhất — 09/12/2026
+
+- Production code `397fb83048587ac4f8db909124d510596e8e144a`, deployment `dpl_ELJGJ7n6UrACR3gZPC9ToVyiCk9H`; domain health đúng SHA, trang chủ/login/register/help/privacy HTTP 200.
+- Giữ giao diện xanh–trắng đã phát hành ngày 08/12. Audit mới sửa mất nội dung form, xử lý lỗi mạng, chọn khu/tòa, lưu mã trường khi đăng ký, phân tích tìm kiếm, quyền hiện chat trong lịch sử, tab yêu cầu và mobile 320px.
+- Lint/typecheck/build đạt; 56 unit/DB + 7 integration + 30 public E2E + 7 browser UAT = 100 checks đạt local. CI verify push 48117332399 và service-uat PR 48117348719 đạt trên cùng SHA. Restore local và dọn fixture đã xác nhận.
+- Báo cáo hiện hành: `.ai/reports/WEBSITE-AUDIT-20261209.md`; giao diện: `.ai/reports/UI-REFRESH-20261208.md`.
+- Không đổi schema/dữ liệu production trong đợt audit. Tài khoản demo user yêu cầu được giữ nguyên, không nâng quyền/bỏ duyệt thẻ KTX.
+- Theo quyết định user, SMTP production tiếp tục hoãn, auto-confirm giữ cho thử nghiệm. Owner admin access, backup production, preview DB isolation, pilot sinh viên thật và merge main vẫn chưa nghiệm thu. TASK-009 giữ IN_PROGRESS.
+
+## Snapshot ưu tiên mới nhất — 08/12/2026
+
+### Phạm vi và hoàn thiện mới nhất
+
+- Production mới nhất: code `c87cba7`, deployment `dpl_ECURsRLZg9gbzay3Vx1ieifjDANX`; domain health đúng SHA, login/help 200. CI PR `48088273354` cả verify/service-uat đạt, gồm browser toàn hành trình và restore local.
+
+- User quyết định bỏ SMTP khỏi phạm vi MVP hiện tại; giữ auto-confirm. Recovery production được hoãn, không đánh dấu đã hoạt động.
+- Đã bổ sung search dùng danh mục route DB, khắc phục form chờ khi lỗi kết nối, browser UAT toàn hành trình và diễn tập restore local thành công.
+- Bằng chứng/giới hạn mới nhất: `.ai/reports/MVP-FINALIZATION-20261208.md`. Admin production, backup production và thử nghiệm nhóm thực vẫn chưa được nghiệm thu.
+
+### Rà soát trạng thái và kế hoạch mới nhất
+
+- Nguồn tiếp nối ưu tiên: `.ai/reports/MVP-STATUS-AND-PLAN-20261208.md`.
+- Rà soát live: production `ab03a6b` health 200; 4 profiles, 62 locations, 120 routes, 0 trips/0 hồ sơ chờ; bucket private và Realtime đúng cấu hình; cron gần nhất thành công 18:05 giờ Việt Nam.
+- PR #3 vẫn draft/chưa merge, HEAD `7384b3b`, CI PR `48017434225` success. Repo sạch trước cập nhật báo cáo này.
+- Trình tự còn lại: recovery/admin production → backup/restore + UAT bổ sung → đồng bộ main/release → nhóm thử nhỏ. SMTP/admin chưa có bằng chứng đã hoàn tất.
+
+### Triển khai tiếp nối đã thực hiện
+
+- Có stack Supabase local độc lập, Mailpit và app test riêng. 7 integration tests qua dịch vụ thật + 2 browser tests recovery/admin và chat hai context đã đạt.
+- Sửa gắn JWT trước khi join Realtime; bổ sung thông báo/mã chẩn đoán lỗi recovery an toàn. 53 unit/DB, typecheck/build đạt. Chi tiết `.ai/reports/MVP-EXECUTION-20261208.md`.
+- Bản sửa đã phát hành lên domain: commit code `ab03a6b`, deployment `dpl_D8pMHzCQobu3n9id9FWza8pKjkKc`; health xác nhận đúng SHA. 30 public E2E và CI push/PR đạt. Không đổi dữ liệu production.
+- Email/admin production chưa nghiệm thu: user báo form không gửi được yêu cầu; OAuth đọc logs chưa nhận callback. Đang chờ xác nhận Custom SMTP; không tự đổi mật khẩu hay chính sách auto-confirm.
+
+- Kế hoạch tiếp nối: `.ai/reports/MVP-NEXT-STEPS-20261208.md`. Ưu tiên P0: truy cập được admin → môi trường test/backup → UAT dịch vụ thật → sửa lỗi/chốt release → nhóm thử nhỏ.
+- Kiểm tra chỉ đọc: domain health HTTP 200, code production vẫn `84cb75f`; 62 địa điểm, 120 tuyến, 0 chuyến, 0 hồ sơ chờ duyệt; cron active và lần quan sát gần nhất thành công.
+- User xác nhận chưa đặt mật khẩu hoặc chưa đăng nhập được admin `noreply.ktxcarpooling@gmail.com`; không coi `last_sign_in_at` là bằng chứng người dùng đã đăng nhập.
+- PR #3 còn draft/open, chưa merge vào main. Các kiểm thử 52 unit/DB + 30 E2E là bằng chứng bản phát hành trước, chưa thay UAT bằng tài khoản thật.
+- Giữ auto-confirm cho giai đoạn thử nghiệm theo lựa chọn đã có. TASK-009 tiếp tục IN_PROGRESS. Lượt này chỉ lập kế hoạch, không thay đổi app/DB/production.
+
+## Snapshot ưu tiên mới nhất — 07/12/2026
+
+### Kết quả kết nối và cập nhật live
+
+- Supabase cũ đã cập nhật workflow/RLS/Storage/Realtime và cron; 62 địa điểm, 120 tuyến được giữ. Admin mới: `noreply.ktxcarpooling@gmail.com` (chưa hoàn tất đặt mật khẩu qua email).
+- Bộ kiểm thử mới: 52 unit/DB, 30 E2E đạt; typecheck/lint/build đạt. Thử nghiệm DB bao gồm schema và 120 tuyến thực tế.
+- Vercel Production đã promote `dpl_6cXiTd9b7hEBTncoFHYyvNojMWyx`; domain công khai health xác nhận code commit `84cb75f`. PR #3 còn draft, main chưa merge. User chọn giữ auto-confirm email trong giai đoạn thử nghiệm.
+- Chi tiết authoritative mới nhất: `.ai/reports/MVP-LIVE-ROLLOUT-20261207.md`. Các trạng thái thiếu quyền/kết nối bên dưới đã cũ.
+
+- User yêu cầu triển khai toàn bộ MVP trên Vercel hiện có, giữ Supabase cũ đã resume.
+- GitHub main còn ở `9d30b5a...`; các thay đổi MVP mới đang được đóng gói thành bản phát hành.
+- Local đạt 28 kiểm thử nghiệp vụ/DB, 30 kiểm thử trình duyệt desktop/mobile, lint/typecheck/build; build có 34 trang/route.
+- Supabase REST đã kết nối lại; RPC/RLS/trigger/Storage và UAT dữ liệu thật còn phải xác minh bằng quyền quản trị.
+- TASK-009 đang IN_PROGRESS. Chưa coi production đã cập nhật hoặc MVP đã nghiệm thu.
+- Báo cáo và giới hạn kiểm chứng: `.ai/reports/MVP-IMPLEMENTATION-20261207.md`; runbook: `docs/operations/mvp-release.md`.
+- Các snapshot DONE/COMPLETED bên dưới là lịch sử, không thay thế kết quả nghiệm thu bản phát hành mới.
+
 > Snapshot hiện tại: **2026-09-21**. Các ghi chú onboarding ngày 2026-09-20 bên dưới được giữ lại như lịch sử; trạng thái mới nhất nằm ở mục 1.1.
 > Mọi mục đều kèm bằng chứng. Nhãn: `VERIFIED` (đã đọc code/chạy lệnh) · `INFERRED` (suy luận) · `UNKNOWN` (chưa xác minh).
 
@@ -209,3 +265,4 @@ src/
 - `lib/matching.ts` và `lib/pricing.ts` tách riêng, có thể test độc lập.
 - Landing page và design system (`globals.css`) hoàn chỉnh, chuyên nghiệp.
 - Có sẵn fallback (ma trận khoảng cách, regex AI) khi mạng/dịch vụ ngoài lỗi.
+

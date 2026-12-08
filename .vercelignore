@@ -1,0 +1,13 @@
+/.backups/
+/.ai/
+/.mcp.json
+/.env*
+/.next-local/
+/tests/
+/test-results/
+/playwright-report/
+/supabase/
+/docs/
+/scripts/
+/playwright.local.config.ts
+/*.tsbuildinfo

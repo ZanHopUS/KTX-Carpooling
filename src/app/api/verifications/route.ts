@@ -1,48 +1,13 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@/utils/supabase/server';
-
+import { uploadDormCardAction } from '@/app/(main)/profile/actions';
 export async function POST(request: Request) {
-  try {
-    const supabase = await createClient();
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
-
-    if (userError || !user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const formData = await request.formData();
-    const file = formData.get('dorm_card') as File;
-
-    if (!file) {
-      return NextResponse.json({ error: 'No file uploaded' }, { status: 400 });
-    }
-
-    // Upload to Supabase Storage private bucket
-    const fileExt = file.name.split('.').pop();
-    const filePath = `verifications/${user.id}_${Date.now()}.${fileExt}`;
-
-    const { error: uploadError } = await supabase.storage
-      .from('verification_docs')
-      .upload(filePath, file);
-
-    if (uploadError) {
-      console.error('Upload error:', uploadError);
-      return NextResponse.json({ error: 'Failed to upload document' }, { status: 500 });
-    }
-
-    // Update user profile status
-    await supabase
-      .from('profiles')
-      .update({
-        dorm_card_url: filePath,
-        dorm_card_verified: 'PENDING',
-        verification_status: 'pending',
-      })
-      .eq('id', user.id);
-
-    return NextResponse.json({ success: true, message: 'Dorm card submitted for verification' });
-  } catch (error) {
-    console.error('Verification error:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  if (Number(request.headers.get('content-length') || 0) > 3500 * 1024) {
+    return NextResponse.json({ error: 'Ảnh tải lên quá lớn. Chọn ảnh không quá 3 MB.' }, { status: 413 });
   }
+  try {
+    const data = await request.formData();
+    if (!data.has('dormCardFile') && data.has('dorm_card')) data.set('dormCardFile', data.get('dorm_card')!);
+    const result = await uploadDormCardAction(data);
+    return NextResponse.json(result, { status: 'error' in result ? 400 : 200 });
+  } catch { return NextResponse.json({ error: 'Không thể xử lý hồ sơ.' }, { status: 400 }); }
 }

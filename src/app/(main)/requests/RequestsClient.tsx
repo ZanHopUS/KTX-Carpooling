@@ -1,4 +1,5 @@
 'use client';
+import Avatar from '@/components/Avatar';
 
 import { useState } from 'react';
 import Link from 'next/link';
@@ -11,32 +12,38 @@ interface RequestsClientProps {
 }
 
 export default function RequestsClient({ sentRequests, receivedRequests }: RequestsClientProps) {
-  const [activeTab, setActiveTab] = useState<'received' | 'sent'>('received');
+  const [activeTab, setActiveTab] = useState<'received' | 'sent'>(receivedRequests.length || !sentRequests.length ? 'received' : 'sent');
   const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [error, setError] = useState('');
 
   const handleAccept = async (requestId: string, tripId: string) => {
     setLoadingId(requestId);
-    await acceptTripRequestAction(requestId, tripId);
+    setError('');
+    try { const result = await acceptTripRequestAction(requestId, tripId); if (result.error) setError(result.error); } catch { setError('Không thể xử lý yêu cầu. Vui lòng thử lại.'); }
     setLoadingId(null);
   };
 
   const handleReject = async (requestId: string, tripId: string) => {
     setLoadingId(requestId);
-    await rejectTripRequestAction(requestId, tripId);
+    setError('');
+    try { const result = await rejectTripRequestAction(requestId, tripId); if (result.error) setError(result.error); } catch { setError('Không thể xử lý yêu cầu. Vui lòng thử lại.'); }
     setLoadingId(null);
   };
 
   const handleCancel = async (requestId: string, tripId: string) => {
     setLoadingId(requestId);
-    await cancelTripRequestAction(requestId, tripId);
+    setError('');
+    try { const result = await cancelTripRequestAction(requestId, tripId); if (result.error) setError(result.error); } catch { setError('Không thể xử lý yêu cầu. Vui lòng thử lại.'); }
     setLoadingId(null);
   };
 
   return (
     <div className="space-y-6">
+      {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-700">{error}</p>}
       {/* Navigation Tabs */}
-      <div className="flex border-b border-slate-200 text-sm font-bold">
+      <div className="request-tabs flex border-b border-slate-200 text-sm font-bold">
         <button
+          aria-pressed={activeTab === 'received'}
           onClick={() => setActiveTab('received')}
           className={`pb-3.5 px-5 transition border-b-2 flex items-center gap-2 text-xs sm:text-sm ${
             activeTab === 'received'
@@ -51,6 +58,7 @@ export default function RequestsClient({ sentRequests, receivedRequests }: Reque
         </button>
 
         <button
+          aria-pressed={activeTab === 'sent'}
           onClick={() => setActiveTab('sent')}
           className={`pb-3.5 px-5 transition border-b-2 flex items-center gap-2 text-xs sm:text-sm ${
             activeTab === 'sent'
@@ -84,13 +92,11 @@ export default function RequestsClient({ sentRequests, receivedRequests }: Reque
               return (
                 <div
                   key={req.id}
-                  className="p-6 bg-white rounded-3xl border border-slate-200/80 shadow-xs space-y-4"
+                  className="surface-card space-y-4"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm">
-                        {passenger?.full_name?.slice(0, 1) || 'H'}
-                      </div>
+                      <Avatar name={passenger?.full_name || 'Hành khách'} />
                       <div>
                         <div className="flex items-center gap-1.5">
                           <h4 className="font-bold text-slate-900 text-sm">
@@ -120,6 +126,7 @@ export default function RequestsClient({ sentRequests, receivedRequests }: Reque
                     </div>
                   </div>
 
+                  {req.message && <p className="whitespace-pre-wrap text-sm text-slate-600">{req.message}</p>}
                   {trip && (
                     <div className="p-3.5 bg-slate-50 rounded-2xl text-xs space-y-1 text-slate-700 font-medium border border-slate-100">
                       <p>🗓️ <strong>Chuyến đi:</strong> {trip.date} lúc {trip.pickup_time} ({trip.pickup_point} → {trip.destination_university})</p>
@@ -201,7 +208,7 @@ export default function RequestsClient({ sentRequests, receivedRequests }: Reque
                     </span>
                   </div>
 
-                  {req.status === 'PENDING' && (
+                  {(req.status === 'PENDING' || (req.status === 'ACCEPTED' && trip?.status === 'ACCEPTED')) && (
                     <div className="pt-2 border-t border-gray-100 flex justify-end">
                       <button
                         onClick={() => handleCancel(req.id, req.trip_id)}

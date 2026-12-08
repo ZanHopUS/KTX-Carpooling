@@ -1,72 +1,36 @@
 'use server';
-
-import { createClient } from '@/utils/supabase/server';
+import { getSession, actionError } from '@/lib/session';
+import { DORM_BUILDINGS } from '@/utils/constants';
 import { revalidatePath } from 'next/cache';
+import { validateDormCard } from '@/lib/uploads';
 
 export async function uploadDormCardAction(formData: FormData) {
-  const supabase = await createClient();
-  const { data: { user }, error: userError } = await supabase.auth.getUser();
-
-  if (userError || !user) {
-    return { error: 'Bạn cần đăng nhập để tải lên ảnh thẻ KTX.' };
+  const { supabase, user, error } = await getSession();
+  if (!user) return { error: error! };
+  const validation = await validateDormCard(formData.get('dormCardFile'));
+  if ('error' in validation) return validation;
+  const { file, mime, extension } = validation;
+  const studentId = String(formData.get('studentId') || '').trim(), dormArea = String(formData.get('dormArea') || ''), dormBuilding = String(formData.get('dormBuilding') || '');
+  const buildings = DORM_BUILDINGS[dormArea as keyof typeof DORM_BUILDINGS] as readonly string[] | undefined;
+  if (!studentId || studentId.length > 40 || !buildings?.includes(dormBuilding)) return { error: 'Nhập MSSV, khu KTX và tòa nhà hợp lệ.' };
+  const path = user.id + '/' + crypto.randomUUID() + extension;
+  const { error: uploadError } = await supabase.storage.from('verification_docs').upload(path, file, { contentType: mime, upsert: false });
+  if (uploadError) return { error: 'Không tải được ảnh lên. Vui lòng thử lại.' };
+  const { error: submitError } = await supabase.rpc('ktx_submit_document', { p_path: path, p_student_id: studentId, p_area: dormArea, p_building: dormBuilding });
+  if (submitError) {
+    await supabase.storage.from('verification_docs').remove([path]);
+    return { error: actionError(submitError) };
   }
-
-  const file = formData.get('dormCardFile') as File | null;
-  const studentId = formData.get('studentId') as string;
-  const dormArea = formData.get('dormArea') as string;
-  const dormBuilding = formData.get('dormBuilding') as string;
-
-  if (!file || file.size === 0) {
-    return { error: 'Vui lòng chọn 1 tệp hình ảnh thẻ KTX rõ nét.' };
-  }
-
-  let fileUrl = '';
-
-  try {
-    const fileExt = file.name.split('.').pop() || 'jpg';
-    const fileName = `${user.id}/${Date.now()}.${fileExt}`;
-
-    // Upload to Supabase Storage 'dorm-cards' bucket
-    const { data: uploadData, error: uploadErr } = await supabase
-      .storage
-      .from('dorm-cards')
-      .upload(fileName, file, { upsert: true });
-
-    if (!uploadErr && uploadData) {
-      const { data: publicUrlData } = supabase
-        .storage
-        .from('dorm-cards')
-        .getPublicUrl(fileName);
-      fileUrl = publicUrlData.publicUrl;
-    } else {
-      console.warn('Storage upload note:', uploadErr?.message);
-      // Fallback filename placeholder if bucket public policy requires admin access
-      fileUrl = `https://supabase.co/storage/v1/object/public/dorm-cards/${fileName}`;
-    }
-  } catch (err) {
-    console.error('File upload exception:', err);
-  }
-
-  // Update profile
-  const { error: updateErr } = await supabase
-    .from('profiles')
-    .update({
-      student_id: studentId || null,
-      dorm_area: dormArea,
-      dorm_building: dormBuilding,
-      dorm_card_verified: 'PENDING',
-      dorm_card_url: fileUrl || undefined,
-    })
-    .eq('id', user.id);
-
-  if (updateErr) {
-    console.error('Update profile verification error:', updateErr);
-    return { error: 'Không thể cập nhật hồ sơ. Vui lòng thử lại.' };
-  }
-
-  revalidatePath('/profile');
-  revalidatePath('/profile/verify');
-  revalidatePath('/admin/verifications');
-
-  return { success: true, message: 'Đã tải lên ảnh thẻ KTX thành công! Ban quản trị sẽ xác minh hồ sơ của bạn trong thời gian sớm nhất.' };
+  for (const page of ['/profile','/profile/verify','/admin/verifications']) revalidatePath(page);
+  return { success: true, message: 'Hồ sơ đã được gửi. Ảnh thẻ chỉ hiển thị cho bạn và quản trị viên.' };
+}
+export async function updateProfileAction(formData: FormData) {
+  const { supabase, user, error } = await getSession();
+  if (!user) return { error: error! };
+  const fullName = String(formData.get('fullName') || '').trim(), phone = String(formData.get('phone') || '').trim();
+  if (fullName.length < 2 || fullName.length > 120 || !/^[+0-9 ()-]{9,20}$/.test(phone)) return { error: 'Nhập họ tên và số điện thoại hợp lệ.' };
+  const { error: updateError } = await supabase.from('profiles').update({ full_name: fullName, phone }).eq('id', user.id);
+  if (updateError) return { error: actionError(updateError) };
+  revalidatePath('/profile'); revalidatePath('/dashboard');
+  return { success: true };
 }

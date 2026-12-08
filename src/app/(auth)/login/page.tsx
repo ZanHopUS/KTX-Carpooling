@@ -2,11 +2,14 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { loginAction } from '../actions';
+import { useHydrated } from '@/lib/useHydrated';
 
 export default function LoginPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const hydrated = useHydrated();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -14,12 +17,11 @@ export default function LoginPage() {
     setLoading(true);
 
     const formData = new FormData(e.currentTarget);
-    const result = await loginAction(formData);
-
-    if (result?.error) {
-      setErrorMsg(result.error);
-      setLoading(false);
-    }
+    try {
+      const result = await loginAction(formData);
+      if (result?.error) setErrorMsg(result.error);
+    } catch { setErrorMsg('Không kết nối được. Vui lòng thử lại.'); }
+    finally { setLoading(false); }
   }
 
   return (
@@ -29,7 +31,7 @@ export default function LoginPage() {
         <div className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center gap-3 mb-1 group">
             <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-blue-50 border border-blue-100 p-0.5 flex items-center justify-center shrink-0">
-              <img src="/Logo.png" alt="KTX Carpooling Logo" className="w-full h-full object-contain" />
+              <Image width={40} height={40} src="/Logo.png" alt="KTX Carpooling Logo" className="w-full h-full object-contain" />
             </div>
             <div className="text-left">
               <div className="font-black text-slate-900 leading-tight group-hover:text-blue-600 transition">KTX Carpooling</div>
@@ -43,7 +45,7 @@ export default function LoginPage() {
         </div>
 
         {errorMsg && (
-          <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium flex items-center gap-2">
+          <div role="alert" className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium flex items-center gap-2">
             <svg className="w-5 h-5 flex-shrink-0 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
@@ -52,12 +54,14 @@ export default function LoginPage() {
         )}
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form method="post" onSubmit={handleSubmit}><fieldset disabled={!hydrated||loading} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+            <label htmlFor="login-email" className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
               Email sinh viên
             </label>
             <input
+              id="login-email"
+              autoComplete="username"
               name="email"
               type="email"
               required
@@ -68,17 +72,20 @@ export default function LoginPage() {
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider">
+              <label htmlFor="login-password" className="block text-xs font-semibold text-gray-700 uppercase tracking-wider">
                 Mật khẩu
               </label>
             </div>
             <input
+              id="login-password"
+              autoComplete="current-password"
               name="password"
               type="password"
               required
               placeholder="••••••••"
               className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-300 text-gray-900 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition"
             />
+            <div className="mt-3 text-right"><Link className="text-xs text-blue-700" href="/forgot-password">Quên mật khẩu?</Link></div>
           </div>
 
           <button
@@ -98,7 +105,7 @@ export default function LoginPage() {
               'Đăng nhập'
             )}
           </button>
-        </form>
+        </fieldset></form>
 
         {/* Footer Link */}
         <div className="text-center text-xs text-gray-500 pt-4 border-t border-gray-100">
@@ -107,6 +114,7 @@ export default function LoginPage() {
             Đăng ký tài khoản sinh viên
           </Link>
         </div>
+        <div className="text-center"><Link className="text-xs text-slate-500 hover:text-blue-700" href="/check-email">Gửi lại email xác nhận</Link></div>
       </div>
     </div>
   );

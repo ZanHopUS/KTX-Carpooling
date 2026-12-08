@@ -1,0 +1,4 @@
+import Link from 'next/link';
+import ActionForm from '@/components/ActionForm';
+import {resetPassword} from '../actions';
+export default function ResetPasswordPage(){return <main className="mx-auto my-12 max-w-md space-y-5 rounded-3xl border bg-white p-7"><h1 className="text-2xl font-bold">Đặt lại mật khẩu</h1><ActionForm action={resetPassword} label="Đổi mật khẩu"><label className="field-label">Mật khẩu mới<input className="field" type="password" autoComplete="new-password" name="password" minLength={8} required/></label><label className="field-label">Nhập lại mật khẩu<input className="field" type="password" autoComplete="new-password" name="confirmPassword" minLength={8} required/></label></ActionForm><Link className="text-blue-700" href="/forgot-password">Yêu cầu liên kết mới</Link></main>;}

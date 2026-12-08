@@ -63,14 +63,13 @@ export default function TripRequestForm({
     formData.append('requestedPickupTime', requestedTime);
     formData.append('message', message);
 
-    const res = await createTripRequestAction(formData);
-    setIsSubmitting(false);
-
-    if (res?.error) {
-      setFeedback({ error: res.error });
-    } else if (res?.success) {
-      setFeedback({ success: res.message });
-    }
+    try {
+      const res = await createTripRequestAction(formData);
+      if (res?.error) setFeedback({ error: res.error });
+      else if (res?.success) setFeedback({ success: res.message });
+    } catch {
+      setFeedback({ error: 'Không gửi được yêu cầu. Nội dung vẫn được giữ lại; vui lòng thử lại.' });
+    } finally { setIsSubmitting(false); }
   };
 
   return (
@@ -83,22 +82,23 @@ export default function TripRequestForm({
       </div>
 
       {feedback?.error && (
-        <div className="p-3.5 bg-red-50 border border-red-200 text-red-700 text-xs rounded-2xl font-semibold">
+        <div role="alert" className="p-3.5 bg-red-50 border border-red-200 text-red-700 text-xs rounded-2xl font-semibold">
           ⚠️ {feedback.error}
         </div>
       )}
 
       {feedback?.success && (
-        <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded-2xl font-semibold">
+        <div role="status" className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded-2xl font-semibold">
           🎉 {feedback.success}
         </div>
       )}
 
       <div>
-        <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+        <label htmlFor="request-pickup-time" className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
           Giờ đón mong muốn
         </label>
         <input
+          id="request-pickup-time"
           type="time"
           value={requestedTime}
           onChange={(e) => setRequestedTime(e.target.value)}
@@ -108,10 +108,12 @@ export default function TripRequestForm({
       </div>
 
       <div>
-        <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+        <label htmlFor="request-message" className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
           Lời nhắn cho tài xế (tùy chọn)
         </label>
         <textarea
+          id="request-message"
+          maxLength={1000}
           rows={3}
           value={message}
           onChange={(e) => setMessage(e.target.value)}

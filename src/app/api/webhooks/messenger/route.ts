@@ -1,40 +1,16 @@
-import { NextResponse } from 'next/server';
-import { verifyWebhookToken } from '@/lib/messenger';
-
-// Webhook Verification (GET)
-export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const mode = searchParams.get('hub.mode');
-  const token = searchParams.get('hub.verify_token');
-  const challenge = searchParams.get('hub.challenge');
-
-  if (mode && token) {
-    const isValid = await verifyWebhookToken(mode, token);
-    if (isValid) {
-      return new Response(challenge, { status: 200 });
-    }
-  }
-
-  return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+import {NextResponse} from 'next/server';
+import {verifyWebhookToken,verifyMessengerSignature} from '@/lib/messenger';
+export async function GET(request:Request){
+  const params=new URL(request.url).searchParams;
+  if(await verifyWebhookToken(params.get('hub.mode')||'',params.get('hub.verify_token')||''))return new Response(params.get('hub.challenge')||'',{status:200});
+  return NextResponse.json({error:'Forbidden'},{status:403});
 }
-
-// Receive Messenger Events (POST)
-export async function POST(request: Request) {
-  try {
-    const body = await request.json();
-
-    if (body.object === 'page') {
-      body.entry?.forEach((entry: Record<string, unknown>) => {
-        const webhookEvent = (entry as { messaging?: Array<unknown> }).messaging?.[0];
-        console.log('Received Messenger Webhook Event:', webhookEvent);
-      });
-
-      return new Response('EVENT_RECEIVED', { status: 200 });
-    }
-
-    return NextResponse.json({ error: 'Not Found' }, { status: 404 });
-  } catch (error) {
-    console.error('Error handling Messenger webhook:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
-  }
+export async function POST(request:Request){
+  const secret=process.env.MESSENGER_APP_SECRET;
+  if(!secret)return NextResponse.json({error:'Integration not configured'},{status:503});
+  const body=await request.text();
+  if(body.length>262144)return NextResponse.json({error:'Payload too large'},{status:413});
+  if(!verifyMessengerSignature(body,request.headers.get('x-hub-signature-256')||'',secret))return NextResponse.json({error:'Forbidden'},{status:403});
+  // V2 event dispatch is intentionally unavailable until account linking is configured.
+  return NextResponse.json({error:'Messenger event processing not enabled'},{status:503});
 }

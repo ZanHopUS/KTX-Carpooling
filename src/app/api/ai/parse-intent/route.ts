@@ -1,21 +1,23 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@/utils/supabase/server';
+import { getSession } from '@/lib/session';
 import { parseNaturalLanguageQuery } from '@/lib/ai';
+import { getTripCatalog } from '@/lib/routeCatalog';
 
 export async function POST(request: Request) {
   try {
-    const supabase = await createClient();
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    const {user, supabase, error: userError} = await getSession();
 
     if (userError || !user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
-    const { query } = await request.json();
-    if (!query || typeof query !== 'string') {
+    const body = await request.json().catch(() => null);
+    const query = body?.query;
+    if (typeof query !== 'string' || !query.trim() || query.length > 500) {
       return NextResponse.json({ error: 'Missing or invalid query' }, { status: 400 });
     }
 
-    const parsedFilter = await parseNaturalLanguageQuery(query);
+    const catalog = await getTripCatalog(supabase);
+    const parsedFilter = await parseNaturalLanguageQuery(query, [...new Set(catalog.map(route => route.university))]);
     return NextResponse.json({ success: true, filter: parsedFilter });
   } catch (error) {
     console.error('Error parsing AI intent:', error);
