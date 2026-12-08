@@ -3,6 +3,7 @@ import { createClient } from '@/utils/supabase/server';
 import { isValidStudentEmailDomain } from '@/utils/constants';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { passwordRecoveryError, safeAuthDiagnostic } from '@/lib/authErrors';
 
 async function siteUrl() {
   if (process.env.NEXT_PUBLIC_SITE_URL) {
@@ -40,7 +41,10 @@ export async function requestPasswordReset(formData: FormData) {
   if (!email || email.length > 254) return { error: 'Vui lòng nhập email hợp lệ.' };
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: await siteUrl() + '/auth/callback?next=/reset-password' });
-  if (error) return { error: 'Không thể gửi yêu cầu lúc này. Vui lòng thử lại sau.' };
+  if (error) {
+    console.error(safeAuthDiagnostic(error));
+    return { error: passwordRecoveryError(error) };
+  }
   return { success: true, message: 'Nếu email đã đăng ký, bạn sẽ nhận được liên kết đặt lại mật khẩu.' };
 }
 export async function resendConfirmation(formData: FormData) {

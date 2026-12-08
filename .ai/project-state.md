@@ -1,5 +1,19 @@
 # PROJECT STATE — KTX Carpooling
 
+## Snapshot ưu tiên mới nhất — 08/12/2026
+
+### Triển khai tiếp nối đã thực hiện
+
+- Có stack Supabase local độc lập, Mailpit và app test riêng. 7 integration tests qua dịch vụ thật + 2 browser tests recovery/admin và chat hai context đã đạt.
+- Sửa gắn JWT trước khi join Realtime; bổ sung thông báo/mã chẩn đoán lỗi recovery an toàn. 53 unit/DB, typecheck/build đạt. Chi tiết `.ai/reports/MVP-EXECUTION-20261208.md`.
+- Email/admin production chưa nghiệm thu: user báo form không gửi được yêu cầu; OAuth đọc logs chưa nhận callback. Đang chờ xác nhận Custom SMTP; không tự đổi mật khẩu hay chính sách auto-confirm.
+
+- Kế hoạch tiếp nối: `.ai/reports/MVP-NEXT-STEPS-20261208.md`. Ưu tiên P0: truy cập được admin → môi trường test/backup → UAT dịch vụ thật → sửa lỗi/chốt release → nhóm thử nhỏ.
+- Kiểm tra chỉ đọc: domain health HTTP 200, code production vẫn `84cb75f`; 62 địa điểm, 120 tuyến, 0 chuyến, 0 hồ sơ chờ duyệt; cron active và lần quan sát gần nhất thành công.
+- User xác nhận chưa đặt mật khẩu hoặc chưa đăng nhập được admin `noreply.ktxcarpooling@gmail.com`; không coi `last_sign_in_at` là bằng chứng người dùng đã đăng nhập.
+- PR #3 còn draft/open, chưa merge vào main. Các kiểm thử 52 unit/DB + 30 E2E là bằng chứng bản phát hành trước, chưa thay UAT bằng tài khoản thật.
+- Giữ auto-confirm cho giai đoạn thử nghiệm theo lựa chọn đã có. TASK-009 tiếp tục IN_PROGRESS. Lượt này chỉ lập kế hoạch, không thay đổi app/DB/production.
+
 ## Snapshot ưu tiên mới nhất — 07/12/2026
 
 ### Kết quả kết nối và cập nhật live

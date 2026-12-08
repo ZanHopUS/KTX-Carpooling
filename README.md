@@ -28,6 +28,25 @@ npm run check:backend
 
 `check:backend` chỉ GET schema qua REST với `limit=0`, không đọc bản ghi. HTTP 200 không xác nhận các RPC/trigger/RLS đã khớp.
 
+## Kiểm thử dịch vụ thật trên môi trường riêng
+
+Cần Docker Desktop đang chạy. Cấu hình `supabase/config.jsonc` chỉ dành cho local: API 54321, DB 54322, Mailpit 54324 và app test 3107. Email được giữ trong Mailpit, không gửi ra ngoài. Không cần sửa `.env.local` đang trỏ Supabase cũ.
+
+```powershell
+npx --yes supabase@3.5.0 start --exclude studio,postgres-meta,edge-runtime,logflare,vector,imgproxy,supavisor
+New-Item -ItemType Directory -Force .backups/local-supabase | Out-Null
+npx --yes supabase@3.5.0 status --output-format json > .backups/local-supabase/status.json
+npm run test:integration
+npm run test:e2e:local
+```
+
+File status chứa **khóa local**, phải giữ ngoài Git. Test từ chối mọi API URL khác `localhost`/`127.0.0.1:54321`; app test dùng biến môi trường local và thư mục build `.next-local`. Fixtures được tạo bằng Auth API, kiểm thử bằng session/JWT thật và dọn theo ID cụ thể.
+
+- Integration: upload private, admin duyệt, hai request cạnh tranh, Realtime, hoàn thành/đánh giá và xử lý báo cáo.
+- Browser local: nhận email khôi phục → callback PKCE → đổi mật khẩu → đăng nhập admin; hai trình duyệt nhận tin chat qua WebSocket.
+
+Kết quả local không xác nhận SMTP, email nhận thực tế hoặc cấu hình Preview của production đã hoàn tất.
+
 ## Phạm vi MVP
 
 - Tài khoản sinh viên, xác nhận email, recovery và xác minh thẻ KTX qua admin.

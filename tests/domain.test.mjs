@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 import ts from 'typescript';
 // Compile the real source without changing the Next.js project or installing a test runtime.
 const temporary=mkdtempSync(join(tmpdir(),'ktx-tests-'));
-const modules=['lib/domain','lib/uploads','lib/matching','lib/routeCatalog','lib/mappers/profileMapper','lib/mappers/tripMapper'];
+const modules=['lib/domain','lib/authErrors','lib/uploads','lib/matching','lib/routeCatalog','lib/mappers/profileMapper','lib/mappers/tripMapper'];
 for(const name of modules){
   const filename=join(temporary,name+'.mjs');mkdirSync(dirname(filename),{recursive:true});
   const source=readFileSync(resolve('src',name+'.ts'),'utf8');
@@ -24,6 +24,16 @@ const {toAppProfile}=await import(pathToFileURL(join(temporary,'lib/mappers/prof
 const {filterCompatibleTrips}=await import(pathToFileURL(join(temporary,'lib/matching.mjs')));
 const {validateDormCard,DORM_CARD_MAX_BYTES}=await import(pathToFileURL(join(temporary,'lib/uploads.mjs')));
 const {buildTripCatalog}=await import(pathToFileURL(join(temporary,'lib/routeCatalog.mjs')));
+const {passwordRecoveryError,safeAuthDiagnostic}=await import(pathToFileURL(join(temporary,'lib/authErrors.mjs')));
+
+test('password recovery distinguishes email configuration and rate limits without leaking provider details',()=>{
+  assert.match(passwordRecoveryError({code:'email_address_not_authorized',status:403}),/liên hệ quản trị/);
+  assert.match(passwordRecoveryError({code:'over_email_send_rate_limit',status:429}),/giới hạn/);
+  const provider={code:'unexpected_failure',status:500,message:'secret-token admin@example.com'};
+  assert.deepEqual(safeAuthDiagnostic(provider),{event:'password_recovery_failed',code:'unexpected_failure',status:500});
+  assert.doesNotMatch(passwordRecoveryError(provider),/secret-token|admin@example/);
+  assert.equal(safeAuthDiagnostic({code:'token=secret',status:200}).code,'unknown');
+});
 
 test('live route catalog preserves all configured routes and exact campuses without substring collisions',()=>{
   const fixture=JSON.parse(readFileSync('tests/fixtures/production-reference-20261207.json','utf8'));

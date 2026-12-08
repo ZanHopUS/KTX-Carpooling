@@ -23,17 +23,28 @@ export default function ChatClient({trip,currentUser,otherUser,initialMessages,r
       if(!disposed){if(readError)setConnection('Mất kết nối. Đang thử lại…');else setMessages(prev=>mergeMessages(prev,(data||[]).reverse()));}
       syncing=false;
     }
-    const channel=supabase.channel('trip:'+trip.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'trip_id=eq.'+trip.id},payload=>{
+    let channel:ReturnType<typeof supabase.channel>|undefined;
+    async function connect(){
+      const {data:{session},error:sessionError}=await supabase.auth.getSession();
+      if(disposed)return;
+      if(sessionError||!session){setConnection('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');return;}
+      // Bind the user's JWT before joining; a connected anonymous channel can
+      // otherwise report SUBSCRIBED while RLS filters out every message.
+      await supabase.realtime.setAuth(session.access_token);
+      if(disposed)return;
+      channel=supabase.channel('trip:'+trip.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'trip_id=eq.'+trip.id},payload=>{
       if(!disposed)setMessages(prev=>mergeMessages(prev,[payload.new as Message]));
     }).subscribe(status=>{
       if(disposed)return;
       setConnection(status==='SUBSCRIBED'?'Đã kết nối trực tiếp':'Đang kết nối lại; tự kiểm tra tin mới…');
       if(status==='SUBSCRIBED')void sync();
-    });
+      });
+    }
+    void connect().catch(()=>{if(!disposed)setConnection('Đang kết nối lại; tự kiểm tra tin mới…');});
     void sync();
     const timer=window.setInterval(()=>void sync(),15000);
     const onOnline=()=>void sync();window.addEventListener('online',onOnline);
-    return ()=>{disposed=true;window.clearInterval(timer);window.removeEventListener('online',onOnline);void supabase.removeChannel(channel);};
+    return ()=>{disposed=true;window.clearInterval(timer);window.removeEventListener('online',onOnline);if(channel)void supabase.removeChannel(channel);};
   },[trip.id]);
   function send(content:string){
     if(!content.trim()||pending)return;

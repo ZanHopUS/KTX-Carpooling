@@ -10,7 +10,9 @@
     "typecheck": "next typegen && tsc --noEmit --incremental false",
     "test": "node --test --test-isolation=none tests/*.test.mjs",
     "check:backend": "node scripts/check-backend.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:integration": "node --test tests/integration/*.test.mjs",
+    "test:e2e:local": "playwright test --config playwright.local.config.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
