@@ -48,9 +48,14 @@ test('real local services: private upload, admin review, competing requests, Rea
       const {data:{session}}=await winner.client.auth.getSession();
       await winner.client.realtime.setAuth(session.access_token);
       const system=[];
+      let markReady;const postgresReady=new Promise(resolve=>{markReady=resolve;});
       let resolveMessage;const delivered=new Promise(resolve=>{resolveMessage=resolve;});
-      const channel=winner.client.channel('uat-'+tripId).on('system',{},payload=>system.push({status:payload.status,message:payload.message})).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'trip_id=eq.'+tripId},payload=>resolveMessage(payload.new));
+      const channel=winner.client.channel('uat-'+tripId).on('system',{},payload=>{system.push({status:payload.status,message:payload.message});if(payload.extension==='postgres_changes'&&payload.status==='ok')markReady();}).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'trip_id=eq.'+tripId},payload=>resolveMessage(payload.new));
       await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Realtime subscribe timeout')),15000);channel.subscribe(status=>{if(status==='SUBSCRIBED'){clearTimeout(timer);resolve();}else if(status==='CHANNEL_ERROR'){clearTimeout(timer);reject(new Error('Realtime channel error'));}});});
+      // A WebSocket join can precede the backend CDC listener on a fresh stack.
+      let readyTimer;
+      try{await Promise.race([postgresReady,new Promise((_,reject)=>{readyTimer=setTimeout(()=>reject(new Error('PostgreSQL subscription did not become ready')),20000);})]);}
+      catch(error){await winner.client.removeChannel(channel);throw error;}finally{clearTimeout(readyTimer);}
       const timeout=setTimeout(()=>resolveMessage(null),15000);
       try{checked(await driver.client.from('messages').insert({trip_id:tripId,sender_id:driver.id,content:'Local UAT message'}));assert.equal(checked(await winner.client.from('messages').select('id').eq('trip_id',tripId)).length,1);const message=await delivered;assert.equal(message?.content,'Local UAT message','Realtime system: '+JSON.stringify(system));}finally{clearTimeout(timeout);await winner.client.removeChannel(channel);}
       assert.equal(checked(await loser.client.from('messages').select('id').eq('trip_id',tripId)).length,0);

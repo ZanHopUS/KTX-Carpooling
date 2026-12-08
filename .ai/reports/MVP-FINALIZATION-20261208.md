@@ -39,6 +39,7 @@ Mốc nguồn trước thay đổi: `7384b3b`; các diff tài liệu trạng th�
 - Bài UAT toàn hành trình mới đã đạt riêng trên local. Kiểm tra bộ UAT cuối cùng trên build production riêng và CI được ghi bổ sung sau khi có kết quả.
 - Bộ UAT production riêng đã đạt 3/3 sau sửa giữ ngày: chat qua WebSocket, hành trình đầy đủ và recovery/admin local. Bổ sung form login chờ hydrate sau lượt này; CI kiểm tra lại trên commit phát hành.
 - Một lượt chạy browser dev đồng thời với typegen/build gặp reload và không đạt; không dùng lượt này làm bằng chứng nghiệm thu. Chuyển browser UAT sang assets production bất biến và chạy kiểm tra tuần tự.
+- CI `48087226042` khởi động stack mới và phát hiện Realtime test gửi tin trước khi CDC sẵn sàng, dù WebSocket đã SUBSCRIBED. Sửa integration để đợi system event `extension=postgres_changes`, `status=ok`; UI cũng chỉ báo kết nối trực tiếp sau tín hiệu này. Không dùng sleep hoặc bỏ tiêu chí nhận tin. Tham chiếu: https://supabase.com/kb/troubleshooting/realtime-postgres-changes-troubleshooting.
 - Chưa thay schema hoặc ghi dữ liệu Supabase production trong đợt này. Bản cũ `ab03a6b` vẫn là production cho đến khi candidate mới đạt và được promote.
 
 ## Còn lại ngoài kết quả local

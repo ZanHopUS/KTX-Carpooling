@@ -16,7 +16,7 @@ export default function ChatClient({trip,currentUser,otherUser,initialMessages,r
   const writable=['ACCEPTED','IN_PROGRESS','COMPLETED'].includes(trip.status);
   useEffect(()=>{bottom.current?.scrollIntoView({block:'nearest'});},[messages]);
   useEffect(()=>{
-    const supabase=createClient();let disposed=false;let syncing=false;
+    const supabase=createClient();let disposed=false;let syncing=false;let postgresReady=false;
     async function sync(){
       if(syncing)return;syncing=true;
       const {data,error:readError}=await supabase.from('messages').select('*').eq('trip_id',trip.id).order('created_at',{ascending:false}).limit(200);
@@ -32,11 +32,17 @@ export default function ChatClient({trip,currentUser,otherUser,initialMessages,r
       // otherwise report SUBSCRIBED while RLS filters out every message.
       await supabase.realtime.setAuth(session.access_token);
       if(disposed)return;
-      channel=supabase.channel('trip:'+trip.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'trip_id=eq.'+trip.id},payload=>{
+      channel=supabase.channel('trip:'+trip.id).on('system',{},payload=>{
+        if(disposed||payload.extension!=='postgres_changes')return;
+        postgresReady=payload.status==='ok';
+        setConnection(postgresReady?'Đã kết nối trực tiếp':'Đang kết nối lại; tự kiểm tra tin mới…');
+        if(postgresReady)void sync();
+      }).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'trip_id=eq.'+trip.id},payload=>{
       if(!disposed)setMessages(prev=>mergeMessages(prev,[payload.new as Message]));
     }).subscribe(status=>{
       if(disposed)return;
-      setConnection(status==='SUBSCRIBED'?'Đã kết nối trực tiếp':'Đang kết nối lại; tự kiểm tra tin mới…');
+      if(status!=='SUBSCRIBED')postgresReady=false;
+      setConnection(status==='SUBSCRIBED'&&postgresReady?'Đã kết nối trực tiếp':'Đang kết nối lại; tự kiểm tra tin mới…');
       if(status==='SUBSCRIBED')void sync();
       });
     }
