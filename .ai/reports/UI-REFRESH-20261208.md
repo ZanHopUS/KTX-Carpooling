@@ -20,3 +20,10 @@ Validation:
 
 No database migrations or production data changes are needed for this update. Existing MVP operational acceptance items remain open as documented in TASK-009.
 
+
+Release evidence:
+- Code commit: 8ea91a59aafbfe7789e2b02749cf19e6ed8b7cb6.
+- Production deployment: dpl_2Fw2i3wiuki7RecjBQVp2Ad3F9Ha (READY, promoted).
+- Public domain: https://ktxcarpooling.vercel.app/.
+- Public smoke: /api/health HTTP 200 with the exact code SHA; homepage and login HTTP 200 with the new landing/auth layout markers.
+- Draft review: https://github.com/ZanHopUS/KTX-Carpooling/pull/3.
