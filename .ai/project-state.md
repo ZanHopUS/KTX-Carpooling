@@ -4,6 +4,8 @@
 
 ### Phạm vi và hoàn thiện mới nhất
 
+- Production mới nhất: code `c87cba7`, deployment `dpl_ECURsRLZg9gbzay3Vx1ieifjDANX`; domain health đúng SHA, login/help 200. CI PR `48088273354` cả verify/service-uat đạt, gồm browser toàn hành trình và restore local.
+
 - User quyết định bỏ SMTP khỏi phạm vi MVP hiện tại; giữ auto-confirm. Recovery production được hoãn, không đánh dấu đã hoạt động.
 - Đã bổ sung search dùng danh mục route DB, khắc phục form chờ khi lỗi kết nối, browser UAT toàn hành trình và diễn tập restore local thành công.
 - Bằng chứng/giới hạn mới nhất: `.ai/reports/MVP-FINALIZATION-20261208.md`. Admin production, backup production và thử nghiệm nhóm thực vẫn chưa được nghiệm thu.

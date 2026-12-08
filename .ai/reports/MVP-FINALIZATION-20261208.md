@@ -2,6 +2,18 @@
 
 ## Phạm vi hiện hành
 
+### Kết quả phát hành mới nhất
+
+- Code `c87cba763ce481cbf2f4bd88f678ae3bb2ac2faf` đã promote deployment `dpl_ECURsRLZg9gbzay3Vx1ieifjDANX` lên `https://ktxcarpooling.vercel.app`.
+- Health domain thật trả 200/đúng SHA; login/help 200. Candidate health/help đã kiểm tra; HTML login có method POST, fieldset disabled trước hydration và nhãn mật khẩu.
+- CI PR `48088273354`: cả `verify` và `service-uat` success, gồm 53 unit/DB, 30 public E2E, 7 integration qua dịch vụ thật, 3 browser UAT và restore rehearsal trên stack mới.
+- Integration local sau restart Realtime cũng đạt 7/7. Bộ 3 browser UAT production riêng local đạt trước bản PostgreSQL-ready; CI sau đó xác minh lại tất cả trên đúng code phát hành, bao gồm login mới.
+- CI push `48088257462` đang chạy tại lúc ghi báo cáo; không lấy trạng thái đang chạy làm success. Những commit chỉ cập nhật báo cáo sau code trên không được coi là code production đã thay đổi.
+- Rà deployment input không có khóa local, `.env`, `.backups`, `.next-local` hoặc fixture test. PR #3 tiếp tục draft, main chưa merge.
+- Lần đọc SQL hậu phát hành không thực hiện được do OAuth refresh lỗi; không xin lại quyền hoặc ghi DB production. Số liệu DB gần nhất nằm trong báo cáo trạng thái trước đợt này. Lỗi DNS tạm thời của Node được kiểm tra lại bằng HTTP client hệ thống và domain đạt.
+
+Các câu “chưa promote” bên dưới mô tả các mốc trước khi chốt phát hành, không thay thế kết quả mới nhất này.
+
 Người dùng yêu cầu tiếp tục triển khai và hoàn thiện MVP. Trong lượt này người dùng quyết định **bỏ SMTP khỏi phạm vi** do giới hạn giai đoạn dùng thử. Giữ auto-confirm như quyết định trước. Không tiếp tục xin OAuth, cấu hình SMTP hoặc lặp yêu cầu gửi thư. Recovery vẫn có mã nguồn và test local, nhưng không được tuyên bố gửi thư production hoạt động.
 
 Mốc nguồn trước thay đổi: `7384b3b`; các diff tài liệu trạng thái đầu lượt là do lượt lập kế hoạch trước của cùng chat, được giữ lại. Không có mã nghiệp vụ chưa commit của tài khoản khác trong workspace tại thời điểm kiểm tra.
