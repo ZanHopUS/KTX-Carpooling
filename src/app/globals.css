@@ -1120,3 +1120,12 @@ button:not(:disabled), summary {
   .profile-metrics p { font-size: 10px; }
   .profile-metrics strong { font-size: 18px; }
 }
+.request-tabs { gap: 8px; }
+.request-tabs > button { min-width: 0; flex: 1; padding-left: 8px; padding-right: 8px; flex-wrap: wrap; justify-content: center; }
+.page-heading h1, .profile-identity h2 { overflow-wrap: anywhere; }
+@media (max-width: 639px) {
+  .request-tabs > button { font-size: 11px; gap: 6px; }
+}
+.signup-email-panel > div { min-width: 0; }
+.signup-email-panel span { overflow-wrap: anywhere; }
+.signup-email-panel > button { flex-shrink: 0; }

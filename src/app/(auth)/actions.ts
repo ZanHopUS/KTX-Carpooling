@@ -1,6 +1,6 @@
 'use server';
 import { createClient } from '@/utils/supabase/server';
-import { isValidStudentEmailDomain } from '@/utils/constants';
+import { DORM_BUILDINGS, isValidStudentEmailDomain } from '@/utils/constants';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { passwordRecoveryError, safeAuthDiagnostic } from '@/lib/authErrors';
@@ -26,7 +26,8 @@ export async function loginAction(formData: FormData) {
 }
 export async function registerAction(data: { fullName: string; email: string; phone: string; university: string; dormArea: string; dormBuilding: string; password: string }) {
   const email = data.email?.trim().toLowerCase();
-  if (!isValidStudentEmailDomain(email || '') || !data.fullName?.trim() || data.fullName.length > 120 || !data.phone || data.phone.length > 20 || !data.university || !data.dormArea || !data.dormBuilding || data.password?.length < 8) return { error: 'Nhập đầy đủ thông tin, email sinh viên và mật khẩu ít nhất 8 ký tự.' };
+  const buildings = DORM_BUILDINGS[data.dormArea as keyof typeof DORM_BUILDINGS] as readonly string[] | undefined;
+  if (!isValidStudentEmailDomain(email || '') || !data.fullName?.trim() || data.fullName.trim().length < 2 || data.fullName.length > 120 || !/^[+0-9 ()-]{9,20}$/.test(data.phone || '') || !/^[A-Z0-9]{2,20}$/.test(data.university || '') || !buildings?.includes(data.dormBuilding) || !data.password || data.password.length < 8) return { error: 'Kiểm tra họ tên, số điện thoại, trường, tòa nhà, email sinh viên và mật khẩu ít nhất 8 ký tự.' };
   const supabase = await createClient();
   const { data: result, error } = await supabase.auth.signUp({ email, password: data.password, options: {
     emailRedirectTo: await siteUrl() + '/auth/callback',

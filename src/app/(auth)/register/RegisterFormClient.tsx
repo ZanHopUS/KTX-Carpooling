@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { DORM_AREAS, DORM_BUILDINGS, isValidStudentEmailDomain } from '@/utils/constants';
+import { useHydrated } from '@/lib/useHydrated';
 import { registerAction } from '../actions';
 
 interface UniversityOption {
@@ -25,6 +26,7 @@ function removeVietnameseTones(str: string) {
 }
 
 export default function RegisterFormClient({ universities }: RegisterFormClientProps) {
+  const hydrated = useHydrated();
   // Active Step: 1 = Student Info, 2 = Password Creation
   const [step, setStep] = useState<1 | 2>(1);
 
@@ -32,7 +34,7 @@ export default function RegisterFormClient({ universities }: RegisterFormClientP
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [university, setUniversity] = useState<string>(universities[0]?.name || universities[0]?.id || '');
+  const [university, setUniversity] = useState<string>(universities[0]?.id || '');
   const [selectedArea, setSelectedArea] = useState<keyof typeof DORM_BUILDINGS>('KHU_B');
   const [dormBuilding, setDormBuilding] = useState('B1');
 
@@ -199,13 +201,13 @@ export default function RegisterFormClient({ universities }: RegisterFormClientP
 
         {/* STEP 1: Personal & KTX Info Form */}
         {step === 1 && (
-          <form onSubmit={handleStep1Next} className="space-y-4">
+          <form method="post" onSubmit={handleStep1Next} className="space-y-4"><fieldset disabled={!hydrated || loading} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label htmlFor="register-fullName" className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                   Họ và tên <span className="text-red-500">*</span>
                 </label>
-                <input
+                <input id="register-fullName" autoComplete="name" minLength={2} maxLength={120}
                   type="text"
                   required
                   value={fullName}
@@ -216,10 +218,10 @@ export default function RegisterFormClient({ universities }: RegisterFormClientP
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label htmlFor="register-phone" className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                   Số điện thoại / Zalo <span className="text-red-500">*</span>
                 </label>
-                <input
+                <input id="register-phone" autoComplete="tel" maxLength={20}
                   type="tel"
                   required
                   value={phone}
@@ -234,7 +236,7 @@ export default function RegisterFormClient({ universities }: RegisterFormClientP
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                 Email sinh viên <span className="text-red-500">*</span>
               </label>
-              <input
+              <input id="register-email" autoComplete="email" maxLength={254}
                 type="email"
                 required
                 value={email}
@@ -245,14 +247,14 @@ export default function RegisterFormClient({ universities }: RegisterFormClientP
             </div>
 
             <div className="relative" ref={uniContainerRef}>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label htmlFor="register-isUniDropdownOpen" className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                 Trường Đại học <span className="text-red-500">*</span>
               </label>
               <div className="relative">
-                <input
+                <input id="register-isUniDropdownOpen"
                   type="text"
                   required
-                  value={isUniDropdownOpen ? uniSearchQuery : (university || uniSearchQuery)}
+                  value={isUniDropdownOpen ? uniSearchQuery : (universities.find(item => item.id === university)?.name || '')}
                   onFocus={() => {
                     setIsUniDropdownOpen(true);
                     setUniSearchQuery('');
@@ -274,13 +276,13 @@ export default function RegisterFormClient({ universities }: RegisterFormClientP
                 <div className="absolute z-50 left-0 right-0 mt-1 max-h-60 overflow-y-auto bg-white border border-slate-200 rounded-2xl shadow-xl py-1 space-y-0.5 animate-fadeIn">
                   {filteredUniversities.length > 0 ? (
                     filteredUniversities.map((uni) => {
-                      const isSelected = university === uni.name || university === uni.id;
+                      const isSelected = university === uni.id;
                       return (
                         <button
                           key={uni.id || uni.name}
                           type="button"
                           onClick={() => {
-                            const selectedVal = uni.name || uni.id;
+                            const selectedVal = uni.id;
                             setUniversity(selectedVal);
                             setUniSearchQuery(uni.name);
                             setIsUniDropdownOpen(false);
@@ -307,10 +309,10 @@ export default function RegisterFormClient({ universities }: RegisterFormClientP
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label htmlFor="register-selectedArea" className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                   Khu KTX đang ở <span className="text-red-500">*</span>
                 </label>
-                <select
+                <select id="register-selectedArea"
                   value={selectedArea}
                   onChange={(e) => {
                     const newArea = e.target.value as keyof typeof DORM_BUILDINGS;
@@ -332,10 +334,10 @@ export default function RegisterFormClient({ universities }: RegisterFormClientP
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label htmlFor="register-dormBuilding" className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                   Tòa nhà KTX <span className="text-red-500">*</span>
                 </label>
-                <select
+                <select id="register-dormBuilding"
                   value={dormBuilding}
                   onChange={(e) => setDormBuilding(e.target.value)}
                   required
@@ -356,13 +358,13 @@ export default function RegisterFormClient({ universities }: RegisterFormClientP
             >
               Tiếp tục sang tạo mật khẩu →
             </button>
-          </form>
+          </fieldset></form>
         )}
 
         {/* STEP 2: Create Password & Complete Registration */}
         {step === 2 && (
-          <form onSubmit={handleStep2Submit} className="space-y-4">
-            <div className="p-3.5 bg-blue-50/70 border border-blue-200/80 rounded-2xl flex items-center justify-between text-xs">
+          <form method="post" onSubmit={handleStep2Submit} className="space-y-4"><fieldset disabled={!hydrated || loading} className="space-y-4">
+            <div className="signup-email-panel p-3.5 bg-blue-50/70 border border-blue-200/80 rounded-2xl flex items-center justify-between gap-3 text-xs">
               <div className="space-y-0.5">
                 <span className="text-slate-500 block">Email sinh viên:</span>
                 <span className="font-bold font-mono text-blue-700">{email}</span>
@@ -377,11 +379,11 @@ export default function RegisterFormClient({ universities }: RegisterFormClientP
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label htmlFor="register-password" className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                 Mật khẩu tài khoản <span className="text-red-500">*</span>
               </label>
               <div className="relative">
-                <input
+                <input id="register-password" autoComplete="new-password" minLength={8}
                   type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
@@ -391,6 +393,8 @@ export default function RegisterFormClient({ universities }: RegisterFormClientP
                 />
                 <button
                   type="button"
+                  aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                  aria-pressed={showPassword}
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
                 >
@@ -400,10 +404,10 @@ export default function RegisterFormClient({ universities }: RegisterFormClientP
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label htmlFor="register-confirmPassword" className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                 Xác nhận Mật khẩu <span className="text-red-500">*</span>
               </label>
-              <input
+              <input id="register-confirmPassword" autoComplete="new-password" minLength={8}
                 type={showPassword ? 'text' : 'password'}
                 required
                 value={confirmPassword}
@@ -447,7 +451,7 @@ export default function RegisterFormClient({ universities }: RegisterFormClientP
             >
               ← Quay lại bước nhập thông tin
             </button>
-          </form>
+          </fieldset></form>
         )}
 
         {/* Footer Navigation */}

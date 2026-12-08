@@ -12,7 +12,7 @@ interface RequestsClientProps {
 }
 
 export default function RequestsClient({ sentRequests, receivedRequests }: RequestsClientProps) {
-  const [activeTab, setActiveTab] = useState<'received' | 'sent'>('received');
+  const [activeTab, setActiveTab] = useState<'received' | 'sent'>(receivedRequests.length || !sentRequests.length ? 'received' : 'sent');
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [error, setError] = useState('');
 
@@ -41,8 +41,9 @@ export default function RequestsClient({ sentRequests, receivedRequests }: Reque
     <div className="space-y-6">
       {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-700">{error}</p>}
       {/* Navigation Tabs */}
-      <div className="flex border-b border-slate-200 text-sm font-bold">
+      <div className="request-tabs flex border-b border-slate-200 text-sm font-bold">
         <button
+          aria-pressed={activeTab === 'received'}
           onClick={() => setActiveTab('received')}
           className={`pb-3.5 px-5 transition border-b-2 flex items-center gap-2 text-xs sm:text-sm ${
             activeTab === 'received'
@@ -57,6 +58,7 @@ export default function RequestsClient({ sentRequests, receivedRequests }: Reque
         </button>
 
         <button
+          aria-pressed={activeTab === 'sent'}
           onClick={() => setActiveTab('sent')}
           className={`pb-3.5 px-5 transition border-b-2 flex items-center gap-2 text-xs sm:text-sm ${
             activeTab === 'sent'

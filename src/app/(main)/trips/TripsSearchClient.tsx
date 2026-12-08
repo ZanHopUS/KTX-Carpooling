@@ -5,7 +5,7 @@ import {useRouter} from 'next/navigation';
 import Link from 'next/link';
 import type {Trip} from '@/types/database';
 import {rankTrips} from '@/lib/matching';
-import {DORM_AREAS} from '@/utils/constants';
+import {DORM_AREAS,DORM_BUILDINGS} from '@/utils/constants';
 import type {TripRouteOption} from '@/lib/routeCatalog';
 import {formatVND} from '@/lib/pricing';
 import {localDate} from '@/lib/domain';
@@ -19,10 +19,14 @@ export default function TripsSearchClient({initialTrips,filters,catalog,page,tot
   const results=rankTrips(initialTrips,{date:filters.date,pickup_time:filters.time,passenger_university:filters.university,passenger_campus:filters.campus||undefined,dorm_area:filters.dormArea});
   const url=(target:number)=>'/trips?'+new URLSearchParams({...filters,page:String(target)}).toString();
   function submit(e:React.FormEvent){e.preventDefault();const params=new URLSearchParams({...draft,page:'1'});start(()=>router.push('/trips?'+params.toString()));}
-  async function parse(){setError('');start(async()=>{try{const response=await fetch('/api/ai/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:intent})});const data=await response.json();if(!response.ok){setError(data.error||'Không phân tích được câu tìm kiếm.');return;}const parsed=data.intent;setDraft(prev=>({...prev,date:parsed.date||prev.date,time:parsed.pickup_time||prev.time,university:parsed.destination_school||prev.university,campus:parsed.destination_school&&parsed.destination_school!==prev.university?'':prev.campus,q:parsed.pickup_building||prev.q}));}catch{setError('Không phân tích được câu tìm kiếm. Bạn có thể chọn bộ lọc bên dưới.');}});}
+  async function parse(){setError('');start(async()=>{try{const response=await fetch('/api/ai/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:intent})});const data=await response.json();if(!response.ok){setError(data.error||'Không phân tích được câu tìm kiếm.');return;}const parsed=data.intent;setDraft(prev=>{
+        const dormArea = parsed.pickup_building ? (Object.entries(DORM_BUILDINGS).find(([,buildings])=>(buildings as readonly string[]).includes(parsed.pickup_building))?.[0] || prev.dormArea) : prev.dormArea;
+        const university = schools.some(s=>s.id===parsed.destination_school) ? parsed.destination_school : prev.university;
+        return {...prev,date:parsed.date||prev.date,time:parsed.pickup_time||prev.time,dormArea,university,campus:university!==prev.university||dormArea!==prev.dormArea?'':prev.campus,q:parsed.pickup_building||prev.q};
+      });}catch{setError('Không phân tích được câu tìm kiếm. Bạn có thể chọn bộ lọc bên dưới.');}});}
   return <div className="space-y-6"><header className="page-heading flex flex-wrap justify-between gap-4"><div><span className="eyebrow">TÌM BẠN ĐỒNG HÀNH</span><h1 className="text-2xl font-extrabold">Tìm chuyến đi học</h1><p className="mt-2 text-sm text-slate-600">Chọn trường, cơ sở và giờ đón trong khoảng 5 phút.</p></div><Link href="/trips/create" className="btn btn-primary">Đăng chuyến</Link></header>
     <section className="surface-card space-y-5">
-      <div className="flex flex-wrap items-end gap-3"><label className="field-label min-w-0 flex-1">Mô tả nhu cầu bằng tiếng Việt<input className="field" value={intent} onChange={e=>setIntent(e.target.value)} maxLength={500} placeholder="Mai đi HCMUS lúc 7 giờ, đón ở B2"/></label><button className="btn btn-secondary" disabled={pending||!intent.trim()} onClick={parse}>Điền bộ lọc</button></div><p className="text-xs text-slate-500">Kiểm tra và điều chỉnh bộ lọc sau khi phân tích, rồi bấm Tìm chuyến.</p>
+      <div className="flex flex-wrap items-end gap-3"><label className="field-label min-w-0 flex-1">Mô tả nhu cầu bằng tiếng Việt<input className="field" disabled={!hydrated||pending} value={intent} onChange={e=>setIntent(e.target.value)} maxLength={500} placeholder="Mai đi HCMUS lúc 7 giờ, đón ở B2"/></label><button className="btn btn-secondary" disabled={pending||!intent.trim()} onClick={parse}>Điền bộ lọc</button></div><p className="text-xs text-slate-500">Kiểm tra và điều chỉnh bộ lọc sau khi phân tích, rồi bấm Tìm chuyến.</p>
       {error&&<p role="alert" className="text-sm text-red-700">{error}</p>}
       <form onSubmit={submit}><fieldset disabled={!hydrated||pending} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <label className="field-label">Ngày đi<input className="field" type="date" min={localDate()} value={draft.date} required onChange={e=>setDraft(prev=>({...prev,date:e.target.value}))}/></label>

@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 import ts from 'typescript';
 // Compile the real source without changing the Next.js project or installing a test runtime.
 const temporary=mkdtempSync(join(tmpdir(),'ktx-tests-'));
-const modules=['lib/domain','lib/authErrors','lib/uploads','lib/matching','lib/routeCatalog','lib/mappers/profileMapper','lib/mappers/tripMapper'];
+const modules=['utils/constants','lib/searchIntent','lib/domain','lib/authErrors','lib/uploads','lib/matching','lib/routeCatalog','lib/mappers/profileMapper','lib/mappers/tripMapper'];
 for(const name of modules){
   const filename=join(temporary,name+'.mjs');mkdirSync(dirname(filename),{recursive:true});
   const source=readFileSync(resolve('src',name+'.ts'),'utf8');
@@ -25,6 +25,35 @@ const {filterCompatibleTrips}=await import(pathToFileURL(join(temporary,'lib/mat
 const {validateDormCard,DORM_CARD_MAX_BYTES}=await import(pathToFileURL(join(temporary,'lib/uploads.mjs')));
 const {buildTripCatalog}=await import(pathToFileURL(join(temporary,'lib/routeCatalog.mjs')));
 const {passwordRecoveryError,safeAuthDiagnostic}=await import(pathToFileURL(join(temporary,'lib/authErrors.mjs')));
+const {parseSearchText,sanitizeSearchIntent}=await import(pathToFileURL(join(temporary,'lib/searchIntent.mjs')));
+
+test('Vietnamese search matches whole school codes and the active database catalog',()=>{
+  for(const school of ['HIU','HUIT','IU','HCMUTE','FPTU','EIU']) {
+    assert.equal(parseSearchText('Mai đi '+school+' lúc 8 rưỡi',['HIU','HUIT','IU','HCMUTE','FPTU','EIU']).destination_school,school);
+  }
+  assert.equal(parseSearchText('đi UTE lúc 7h05').destination_school,'HCMUTE');
+  assert.equal(parseSearchText('đi HCM_UATUNI').destination_school,undefined);
+  assert.equal(parseSearchText('đi UATUNI',['UATUNI']).destination_school,'UATUNI');
+  assert.equal(parseSearchText('đi HCMUS',['UATUNI']).destination_school,undefined);
+});
+test('Vietnamese search parses time, valid dorm buildings and dates without substring guesses',()=>{
+  const now=new Date('2026-12-08T18:00:00Z');
+  assert.equal(parseSearchText('Mai đi A15 lúc 8 rưỡi',undefined,now).date,'2026-12-10');
+  assert.equal(parseSearchText('Mai đi A15 lúc 8 rưỡi').pickup_building,'A15');
+  for(const [text,time] of [['8 rưỡi','08:30'],['8 giờ rưỡi','08:30'],['7h05','07:05'],['23:59','23:59'],['7 giờ','07:00']])assert.equal(parseSearchText(text).pickup_time,time);
+  for(const text of ['25h00','8h75','A99'])assert.equal(parseSearchText(text).pickup_time,undefined);
+  assert.equal(parseSearchText('A99').pickup_building,undefined);
+  assert.equal(parseSearchText('đường Maihọc',undefined,now).date,undefined);
+  assert.equal(parseSearchText('ngày 29/02/2028').date,'2028-02-29');
+  assert.equal(parseSearchText('ngày 30/02/2026').date,undefined);
+});
+test('AI search output rejects objects, unknown schools and invalid dates or times',()=>{
+  const malformed={date:'2026-02-30',pickup_time:'25:00',pickup_building:{code:'B2'},destination_school:['HCMUS'],class_period:1.5};
+  assert.deepEqual(sanitizeSearchIntent(malformed,'query'),{raw_query:'query'});
+  assert.deepEqual(sanitizeSearchIntent(null,'query'),{raw_query:'query'});
+  assert.deepEqual(sanitizeSearchIntent({date:'2028-02-29',pickup_time:'07:30',pickup_building:'b2',destination_school:'UTE',class_period:1},'query'),{raw_query:'query',date:'2028-02-29',pickup_time:'07:30',pickup_building:'B2',destination_school:'HCMUTE',class_period:1});
+  assert.deepEqual(sanitizeSearchIntent({destination_school:'HCMUS'},'query',['UATUNI']),{raw_query:'query'});
+});
 
 test('password recovery distinguishes email configuration and rate limits without leaking provider details',()=>{
   assert.match(passwordRecoveryError({code:'email_address_not_authorized',status:403}),/liên hệ quản trị/);
