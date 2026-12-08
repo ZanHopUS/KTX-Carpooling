@@ -2,6 +2,19 @@
 
 ## Snapshot ưu tiên mới nhất — 08/12/2026
 
+### Phạm vi và hoàn thiện mới nhất
+
+- User quyết định bỏ SMTP khỏi phạm vi MVP hiện tại; giữ auto-confirm. Recovery production được hoãn, không đánh dấu đã hoạt động.
+- Đã bổ sung search dùng danh mục route DB, khắc phục form chờ khi lỗi kết nối, browser UAT toàn hành trình và diễn tập restore local thành công.
+- Bằng chứng/giới hạn mới nhất: `.ai/reports/MVP-FINALIZATION-20261208.md`. Admin production, backup production và thử nghiệm nhóm thực vẫn chưa được nghiệm thu.
+
+### Rà soát trạng thái và kế hoạch mới nhất
+
+- Nguồn tiếp nối ưu tiên: `.ai/reports/MVP-STATUS-AND-PLAN-20261208.md`.
+- Rà soát live: production `ab03a6b` health 200; 4 profiles, 62 locations, 120 routes, 0 trips/0 hồ sơ chờ; bucket private và Realtime đúng cấu hình; cron gần nhất thành công 18:05 giờ Việt Nam.
+- PR #3 vẫn draft/chưa merge, HEAD `7384b3b`, CI PR `48017434225` success. Repo sạch trước cập nhật báo cáo này.
+- Trình tự còn lại: recovery/admin production → backup/restore + UAT bổ sung → đồng bộ main/release → nhóm thử nhỏ. SMTP/admin chưa có bằng chứng đã hoàn tất.
+
 ### Triển khai tiếp nối đã thực hiện
 
 - Có stack Supabase local độc lập, Mailpit và app test riêng. 7 integration tests qua dịch vụ thật + 2 browser tests recovery/admin và chat hai context đã đạt.

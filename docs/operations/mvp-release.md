@@ -1,5 +1,11 @@
 # Phát hành MVP trên Vercel hiện có
 
+## Quyết định phạm vi thử nghiệm ngày 08/12/2026
+
+Người dùng chọn hoãn SMTP và giữ auto-confirm email trong đợt MVP thử nghiệm. Không dùng gửi email hoặc khôi phục mật khẩu production làm tiêu chí đã đạt; cần ghi rõ giới hạn cho người dùng. Luồng ghép chuyến vẫn yêu cầu duyệt thẻ KTX. Các yêu cầu email trước khi mở rộng bên dưới là công việc tiếp theo, không được tự bật dịch vụ trong đợt này.
+
+Diễn tập local: `node scripts/rehearse-local-restore.mjs` sau khi dọn fixtures; script chỉ chạy với container/URL local, dump vào `.backups` và so sánh count/hash trong DB scratch. Bản local hiện chỉ có dữ liệu tham chiếu; kết quả không xác nhận backup production hay phục hồi binary ảnh.
+
 ## Đích triển khai
 
 - Website: https://ktxcarpooling.vercel.app/.

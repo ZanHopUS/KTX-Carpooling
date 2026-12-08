@@ -30,3 +30,27 @@ jobs:
           name: browser-test-results
           path: test-results/
           retention-days: 7
+  service-uat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Start isolated local services
+        run: |
+          mkdir -p .backups/local-supabase
+          npx --yes supabase@3.5.0 start --exclude studio,postgres-meta,edge-runtime,logflare,vector,imgproxy,supavisor > .backups/local-supabase/start.log 2>&1
+          npx --yes supabase@3.5.0 status --output-format json > .backups/local-supabase/status.json
+      - run: npm run test:integration
+      - run: npm run test:e2e:local
+      - name: Rehearse local database restore
+        run: node scripts/rehearse-local-restore.mjs
+      # Local keys, Mailpit messages and browser contexts must never be uploaded.
+      - name: Stop local services
+        if: always()
+        run: npx --yes supabase@3.5.0 stop

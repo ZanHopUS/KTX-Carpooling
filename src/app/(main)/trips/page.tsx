@@ -2,12 +2,13 @@ import {requireSession} from '@/lib/session';
 import {localDate,isCalendarDate} from '@/lib/domain';
 import {toAppTripDTO} from '@/lib/mappers/tripMapper';
 import TripsSearchClient from './TripsSearchClient';
-import {UNIVERSITIES} from '@/utils/constants';
+import {getTripCatalog} from '@/lib/routeCatalog';
 export default async function TripsPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
   const params=await searchParams;
   const raw=Object.fromEntries(Object.entries(params).map(([key,value])=>[key,Array.isArray(value)?value[0]:value]));
   const {supabase}=await requireSession();
-  const university=UNIVERSITIES.find(u=>u.id===raw.university)?.id||'HCMUS';
+  const catalog=await getTripCatalog(supabase);
+  const university=catalog.find(r=>r.university===raw.university)?.university||catalog.find(r=>r.university==='HCMUS')?.university||catalog[0]?.university||'HCMUS';
   const date=isCalendarDate(raw.date||'')&&raw.date!>=localDate()?raw.date!:localDate();
   const time=/^([01]\d|2[0-3]):[0-5]\d$/.test(raw.time||'')?raw.time!:'07:00';
   const dormArea=raw.dormArea==='KHU_A'?'KHU_A':'KHU_B';
@@ -22,5 +23,5 @@ export default async function TripsPage({searchParams}:{searchParams:Promise<Rec
   if(q)query=query.ilike('pickup_point','%'+q+'%');
   const {data,error,count}=await query.order('departure_time').order('id').range((page-1)*20,page*20-1);
   if(error)throw new Error('Không tải được danh sách chuyến đi.');
-  return <div className="mx-auto max-w-6xl px-4 sm:px-6"><TripsSearchClient key={[date,time,university,dormArea,campus,q,page].join('|')} initialTrips={(data||[]).map(toAppTripDTO)} filters={{date,time,university,dormArea,campus,q}} page={page} total={count||0}/></div>;
+  return <div className="mx-auto max-w-6xl px-4 sm:px-6"><TripsSearchClient key={[date,time,university,dormArea,campus,q,page].join('|')} initialTrips={(data||[]).map(toAppTripDTO)} filters={{date,time,university,dormArea,campus,q}} catalog={catalog} page={page} total={count||0}/></div>;
 }

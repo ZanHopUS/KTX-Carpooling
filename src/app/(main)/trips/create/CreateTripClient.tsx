@@ -35,11 +35,11 @@ export default function CreateTripClient({vehicles, catalog}: {vehicles: {id:str
     formData.set('distanceKm', distanceKm.toString());
     formData.set('destinationUniversity', universityId);
     formData.set('destinationCampus', selectedRoute.campus);
-    const result = await createTripAction(formData);
-    if (result?.error) {
-      setErrorMsg(result.error);
-      setLoading(false);
-    }
+    try {
+      const result = await createTripAction(formData);
+      if (result?.error) setErrorMsg(result.error);
+    } catch { setErrorMsg('Không đăng được chuyến. Thông tin vẫn được giữ lại; vui lòng thử lại.'); }
+    finally { setLoading(false); }
   }
 
   return (

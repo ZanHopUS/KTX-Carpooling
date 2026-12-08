@@ -4,13 +4,17 @@ import {useRouter} from 'next/navigation';
 import Link from 'next/link';
 import type {Trip} from '@/types/database';
 import {rankTrips} from '@/lib/matching';
-import {UNIVERSITIES,DORM_AREAS} from '@/utils/constants';
+import {DORM_AREAS} from '@/utils/constants';
+import type {TripRouteOption} from '@/lib/routeCatalog';
 import {formatVND} from '@/lib/pricing';
 import {localDate} from '@/lib/domain';
+import {useHydrated} from '@/lib/useHydrated';
 type Filters={date:string;time:string;university:string;dormArea:string;campus:string;q:string};
-export default function TripsSearchClient({initialTrips,filters,page,total}:{initialTrips:Trip[];filters:Filters;page:number;total:number}){
+export default function TripsSearchClient({initialTrips,filters,catalog,page,total}:{initialTrips:Trip[];filters:Filters;catalog:TripRouteOption[];page:number;total:number}){
   const [draft,setDraft]=useState(filters),[intent,setIntent]=useState(''),[error,setError]=useState('');const [pending,start]=useTransition();const router=useRouter();
-  const school=UNIVERSITIES.find(u=>u.id===draft.university)||UNIVERSITIES[0];
+  const hydrated=useHydrated();
+  const schools=[...new Map(catalog.map(r=>[r.university,{id:r.university,name:r.universityName}])).values()];
+  const campuses=[...new Set(catalog.filter(r=>r.university===draft.university&&r.pickupArea===draft.dormArea).map(r=>r.campus))];
   const results=rankTrips(initialTrips,{date:filters.date,pickup_time:filters.time,passenger_university:filters.university,passenger_campus:filters.campus||undefined,dorm_area:filters.dormArea});
   const url=(target:number)=>'/trips?'+new URLSearchParams({...filters,page:String(target)}).toString();
   function submit(e:React.FormEvent){e.preventDefault();const params=new URLSearchParams({...draft,page:'1'});start(()=>router.push('/trips?'+params.toString()));}
@@ -19,15 +23,15 @@ export default function TripsSearchClient({initialTrips,filters,page,total}:{ini
     <section className="rounded-3xl border bg-white p-5 sm:p-7 space-y-5">
       <div className="flex flex-wrap items-end gap-3"><label className="field-label min-w-0 flex-1">Mô tả nhu cầu bằng tiếng Việt<input className="field" value={intent} onChange={e=>setIntent(e.target.value)} maxLength={500} placeholder="Mai đi HCMUS lúc 7 giờ, đón ở B2"/></label><button className="btn btn-secondary" disabled={pending||!intent.trim()} onClick={parse}>Điền bộ lọc</button></div><p className="text-xs text-slate-500">Kiểm tra và điều chỉnh bộ lọc sau khi phân tích, rồi bấm Tìm chuyến.</p>
       {error&&<p role="alert" className="text-sm text-red-700">{error}</p>}
-      <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <label className="field-label">Ngày đi<input className="field" type="date" min={localDate()} value={draft.date} required onChange={e=>setDraft({...draft,date:e.target.value})}/></label>
-        <label className="field-label">Giờ đón<input className="field" type="time" value={draft.time} required onChange={e=>setDraft({...draft,time:e.target.value})}/></label>
-        <label className="field-label">Khu KTX<select className="field" value={draft.dormArea} onChange={e=>setDraft({...draft,dormArea:e.target.value})}>{DORM_AREAS.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
-        <label className="field-label">Trường<select className="field" value={draft.university} onChange={e=>setDraft({...draft,university:e.target.value,campus:''})}>{UNIVERSITIES.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select></label>
-        <label className="field-label">Cơ sở<select className="field" value={draft.campus} onChange={e=>setDraft({...draft,campus:e.target.value})}><option value="">Tất cả cơ sở</option>{school.campuses.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
-        <label className="field-label">Điểm đón<input className="field" value={draft.q} maxLength={100} onChange={e=>setDraft({...draft,q:e.target.value})}/></label>
+      <form onSubmit={submit}><fieldset disabled={!hydrated||pending} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <label className="field-label">Ngày đi<input className="field" type="date" min={localDate()} value={draft.date} required onChange={e=>setDraft(prev=>({...prev,date:e.target.value}))}/></label>
+        <label className="field-label">Giờ đón<input className="field" type="time" value={draft.time} required onChange={e=>setDraft(prev=>({...prev,time:e.target.value}))}/></label>
+        <label className="field-label">Khu KTX<select aria-label="Khu KTX" className="field" value={draft.dormArea} onChange={e=>setDraft(prev=>({...prev,dormArea:e.target.value,campus:''}))}>{DORM_AREAS.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
+        <label className="field-label">Trường<select aria-label="Trường" className="field" value={draft.university} onChange={e=>setDraft(prev=>({...prev,university:e.target.value,campus:''}))}>{schools.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select></label>
+        <label className="field-label">Cơ sở<select aria-label="Cơ sở" className="field" value={draft.campus} onChange={e=>setDraft(prev=>({...prev,campus:e.target.value}))}><option value="">Tất cả cơ sở</option>{campuses.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
+        <label className="field-label">Điểm đón<input className="field" value={draft.q} maxLength={100} onChange={e=>setDraft(prev=>({...prev,q:e.target.value}))}/></label>
         <button className="btn btn-primary" disabled={pending}>{pending?'Đang tìm…':'Tìm chuyến'}</button>
-      </form>
+      </fieldset></form>
     </section>
     <p role="status" className="text-sm text-slate-600">{total} chuyến phù hợp · Trang {page}. Xếp hạng theo độ phù hợp trong trang.</p>
     {!results.length&&<div className="rounded-3xl border border-dashed bg-white p-10 text-center text-slate-600">Chưa tìm thấy chuyến phù hợp. Thử giờ đón hoặc cơ sở khác.</div>}

@@ -44,8 +44,13 @@ File status chứa **khóa local**, phải giữ ngoài Git. Test từ chối m�
 
 - Integration: upload private, admin duyệt, hai request cạnh tranh, Realtime, hoàn thành/đánh giá và xử lý báo cáo.
 - Browser local: nhận email khôi phục → callback PKCE → đổi mật khẩu → đăng nhập admin; hai trình duyệt nhận tin chat qua WebSocket.
+- Browser toàn hành trình: upload/duyệt thẻ → thêm xe → tạo/tìm chuyến theo danh mục DB → nhận khách → hoàn thành → đánh giá.
+
+App test dùng build production riêng trỏ localhost. Không chạy typegen/build khác đồng thời với browser UAT trong cùng checkout. Sau khi fixtures được dọn, dùng `node scripts/rehearse-local-restore.mjs` để diễn tập khôi phục reference DB local; script không nhận URL remote.
 
 Kết quả local không xác nhận SMTP, email nhận thực tế hoặc cấu hình Preview của production đã hoàn tất.
+
+Theo quyết định thử nghiệm ngày 08/12/2026, SMTP được hoãn và email đang tự xác nhận. Gửi thư khôi phục production chưa được hỗ trợ; luồng duyệt thẻ KTX vẫn được giữ.
 
 ## Phạm vi MVP
 
