@@ -1,5 +1,14 @@
 # PROJECT STATE — KTX Carpooling
 
+## Snapshot ưu tiên mới nhất — 09/12/2026
+
+- Production code `397fb83048587ac4f8db909124d510596e8e144a`, deployment `dpl_ELJGJ7n6UrACR3gZPC9ToVyiCk9H`; domain health đúng SHA, trang chủ/login/register/help/privacy HTTP 200.
+- Giữ giao diện xanh–trắng đã phát hành ngày 08/12. Audit mới sửa mất nội dung form, xử lý lỗi mạng, chọn khu/tòa, lưu mã trường khi đăng ký, phân tích tìm kiếm, quyền hiện chat trong lịch sử, tab yêu cầu và mobile 320px.
+- Lint/typecheck/build đạt; 56 unit/DB + 7 integration + 30 public E2E + 7 browser UAT = 100 checks đạt local. CI verify push 48117332399 và service-uat PR 48117348719 đạt trên cùng SHA. Restore local và dọn fixture đã xác nhận.
+- Báo cáo hiện hành: `.ai/reports/WEBSITE-AUDIT-20261209.md`; giao diện: `.ai/reports/UI-REFRESH-20261208.md`.
+- Không đổi schema/dữ liệu production trong đợt audit. Tài khoản demo user yêu cầu được giữ nguyên, không nâng quyền/bỏ duyệt thẻ KTX.
+- Theo quyết định user, SMTP production tiếp tục hoãn, auto-confirm giữ cho thử nghiệm. Owner admin access, backup production, preview DB isolation, pilot sinh viên thật và merge main vẫn chưa nghiệm thu. TASK-009 giữ IN_PROGRESS.
+
 ## Snapshot ưu tiên mới nhất — 08/12/2026
 
 ### Phạm vi và hoàn thiện mới nhất
@@ -256,3 +265,4 @@ src/
 - `lib/matching.ts` và `lib/pricing.ts` tách riêng, có thể test độc lập.
 - Landing page và design system (`globals.css`) hoàn chỉnh, chuyên nghiệp.
 - Có sẵn fallback (ma trận khoảng cách, regex AI) khi mạng/dịch vụ ngoài lỗi.
+

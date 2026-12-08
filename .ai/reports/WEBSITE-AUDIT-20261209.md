@@ -33,3 +33,11 @@ Final validation collected:
 - Final complete local browser run: 7/7 passed (4 new regression journeys plus existing chat, complete MVP and recovery journeys).
 - Total: 100 distinct automated checks passed. Initial failing regression runs were retained only as local diagnostics and were fixed before release.
 - Visual review: verification, requests and vehicles inspected at 1440px/320px with dark device preference; no horizontal overflow. Private screenshots are under `.backups/audit-review-20261209/` and are excluded from Git/Vercel.
+
+Release and independent checks:
+- Code commit: 397fb83048587ac4f8db909124d510596e8e144a.
+- Vercel production: dpl_ELJGJ7n6UrACR3gZPC9ToVyiCk9H, READY and promoted to https://ktxcarpooling.vercel.app/.
+- Public smoke: health HTTP 200 with the exact source commit; /, /login, /register, /help and /privacy HTTP 200. The new registration field identifiers are present in public HTML.
+- GitHub Actions verify job: success on push run 48117332399 for this SHA. Service UAT job: success on PR run 48117348719 for this same SHA (integration, browser flows and restore included). These are independent executions of the same code; the remaining duplicate jobs were still running when this evidence was recorded.
+- Local restore rehearsal passed, matching 18 routes, 11 locations, 15 functions and 21 policies; no Auth users, profiles, trips or Storage objects remained after local UAT. This is not a production backup.
+- Draft PR remains https://github.com/ZanHopUS/KTX-Carpooling/pull/3; main is not merged.
